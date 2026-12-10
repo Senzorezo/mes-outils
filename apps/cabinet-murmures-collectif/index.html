@@ -839,14 +839,9 @@ button{cursor:pointer}
       <!-- EXPÉRIENCE COLLECTIVE -->
       <div class="card">
         <div class="xp-bar">
-          <div>
-            <h2 class="card-title" style="margin:0 0 2px;padding:0;border:0"><span>Expérience Collective</span></h2>
-            <small style="color:var(--muted);font-size:11px">Nombre entier modifiable</small>
-          </div>
+          <h2 class="card-title" style="margin:0;padding:0;border:0"><span>Expérience Collective</span></h2>
           <div class="xp-controls">
-            <button type="button" class="btn sm" onclick="adjustCollectiveXp(-1)">-1</button>
             <input id="fieldCollectiveXp" type="number" step="1" value="0" oninput="updateCollectiveXp(this.value)">
-            <button type="button" class="btn sm" onclick="adjustCollectiveXp(1)">+1</button>
           </div>
         </div>
       </div>
@@ -1417,14 +1412,6 @@ function updateCollectiveXp(val) {
   const parsed = parseInt(val, 10);
   state.body.collectiveXp = Number.isNaN(parsed) ? 0 : parsed;
   saveState();
-}
-
-function adjustCollectiveXp(delta) {
-  const cur = parseInt(state.body.collectiveXp, 10) || 0;
-  state.body.collectiveXp = cur + delta;
-  saveState();
-  const el = document.getElementById("fieldCollectiveXp");
-  if (el) el.value = String(state.body.collectiveXp);
 }
 
 function calcMalusTotal() {
