@@ -62,6 +62,11 @@ label{display:block;font-size:.72rem;font-weight:750;color:#c5d0d9;margin:9px 0 
 .l5-verdict.success{color:var(--good)}
 .l5-verdict.neutral{color:var(--muted)}
 .l5-verdict.failure{color:var(--bad)}
+.die.cdm-cancelled{opacity:.42;text-decoration:line-through;border-style:dashed}
+.die.cdm-bonus{border-color:#c99b4c;background:#3a301d;color:#fff1c8}
+.cdm-disaster{color:var(--bad)!important}
+.cdm-embellie{color:var(--accent2)!important}
+.cdm-zero{color:var(--muted)!important}
 </style>
 </head>
 <body>
@@ -190,6 +195,7 @@ const SYSTEMS = {
   legend_in_the_mist:{label:"Legend in the Mist"},
   vampire_dark_ages:{label:"Vampire : L’Âge des Ténèbres"},
   band_of_blades:{label:"Band of Blades"},
+  cabinet_des_murmures:{label:"Cabinet des Murmures"},
   fabula_ultima:{label:"Fabula Ultima"},
   assassins_creed:{label:"Assassin's Creed"}
 };
@@ -223,7 +229,7 @@ let dice3dEnabled=localStorage.getItem(DICE3D_STORAGE_KEY)==="1";
 let dice3dColorKey=localStorage.getItem(DICE3D_COLOR_STORAGE_KEY)||"blue";
 if(!DICE3D_PALETTE[dice3dColorKey]) dice3dColorKey="blue";
 let dice3dThreePromise=null, dice3dAnimFrame=null, dice3dCleanupTimer=null;
-const systemUiState={vampire:{difficulty:6,specialty:false}};
+const systemUiState={vampire:{difficulty:6,specialty:false},cabinet_des_murmures:{embellie:false}};
 window.systemUiState=systemUiState;
 
 const $=id=>document.getElementById(id);
@@ -319,6 +325,16 @@ function showRollToast(r){
      <div class="dice-line">${b.vals.map(v=>`<span class="die ${Number(v)===6?"success":""}">${esc(v)}</span>`).join("")}</div>
      <div class="toast-status ${b.critical?"dh-critical":b.kind==="success"?"good":""}">${esc(b.status)}</div>
      ${b.zeroDice?`<div class="toast-detail">0 dé : on conserve le plus faible → ${b.kept}</div>`:b.critical?`<div class="toast-detail">${b.sixes} résultats de 6</div>`:""}`;
+ } else if(rollSystem==="cabinet_des_murmures"){
+   const c=cabinetDesMurmuresOutcome(r);
+   t.innerHTML=`
+     <div class="toast-total ${c.kind==="disaster"?"cdm-disaster":c.kind==="embellie"?"cdm-embellie":""}" ${c.kind==="disaster"?'style="font-size:1.9rem"':""}>${esc(c.displayTotal)}</div>
+     <div class="toast-name">${rerollPrefix(r)}${esc(name)}</div>
+     <div class="toast-detail" style="color:#dbe4eb;font-weight:850">${esc(rollConfigText(r))}</div>
+     <div class="toast-who">${esc(who)} · Cabinet des Murmures</div>
+     <div class="dice-line">${cabinetDesMurmuresDiceHtml(r)}</div>
+     <div class="toast-status ${c.kind==="disaster"?"cdm-disaster":c.kind==="embellie"?"cdm-embellie":c.kind==="zero"?"cdm-zero":"good"}">${esc(c.status)}</div>
+     ${c.detail?`<div class="toast-detail">${esc(c.detail)}</div>`:""}`;
  } else {
    const hasDice=(r.dice||[]).some(g=>(g.results||[]).length);
    t.innerHTML=`
@@ -982,6 +998,21 @@ function runCoreSelfChecks(){
    const bz=bandOfBladesOutcome({dice:[{results:[6,2]}],metadata:{zero_dice:true}});
    check("Band zero dice",bz.zeroDice===true && bz.best===2 && bz.critical===false);
 
+   const cdmNorm=cabinetDesMurmuresOutcome({dice:[{results:[2,5,3]}],modifier:2,metadata:{cdm_embellie:false}});
+   check("CDM normal",cdmNorm.kind==="normal" && cdmNorm.total===7 && cdmNorm.displayTotal==="7");
+   const cdmZero=cabinetDesMurmuresOutcome({dice:[{results:[1,6]}],modifier:0,metadata:{cdm_embellie:true}});
+   check("CDM embellie zero",cdmZero.kind==="zero" && cdmZero.total===0 && cdmZero.displayTotal==="0");
+   const cdmZeroMod=cabinetDesMurmuresOutcome({dice:[{results:[1,6]}],modifier:-1,metadata:{cdm_embellie:true}});
+   check("CDM embellie zero mod",cdmZeroMod.kind==="zero" && cdmZeroMod.total===-1 && cdmZeroMod.displayTotal==="-1");
+   const cdmDis=cabinetDesMurmuresOutcome({dice:[{results:[1,1,6,4]}],modifier:3,metadata:{cdm_embellie:true}});
+   check("CDM embellie disaster",cdmDis.kind==="disaster" && cdmDis.total===null && cdmDis.displayTotal==="Désastre");
+   const cdmRest=cabinetDesMurmuresOutcome({dice:[{results:[1,6,4,2]}],modifier:1,metadata:{cdm_embellie:true}});
+   check("CDM embellie remaining best",cdmRest.kind==="normal" && cdmRest.total===5 && cdmRest.displayTotal==="5");
+   const cdmEmbOther=cabinetDesMurmuresOutcome({dice:[{results:[6,6,1,4,2]}],modifier:2,metadata:{cdm_embellie:true}});
+   check("CDM embellie with other",cdmEmbOther.kind==="embellie" && cdmEmbOther.total===12 && cdmEmbOther.displayTotal==="12");
+   const cdmEmbBonus=cabinetDesMurmuresOutcome({dice:[{results:[6,6,1]},{results:[6,3]}],modifier:-1,metadata:{cdm_embellie:true}});
+   check("CDM embellie with bonus",cdmEmbBonus.kind==="embellie" && cdmEmbBonus.pending===false && cdmEmbBonus.total===14 && cdmEmbBonus.displayTotal==="14");
+
    const d=daggerheartOutcome({
      dice:[{label:"Espoir",results:[8]},{label:"Peur",results:[5]}],
      modifier:2,total:15,metadata:{difficulty:12}
@@ -1515,6 +1546,17 @@ function renderSystemControls(){
    $("modifier").value="0";
    $("modifier").disabled=true;
    h+=`<div class="muted" style="font-size:.72rem;margin-top:10px">Band of Blades : le meilleur D6 est interprété automatiquement. À 0 dé, 2D6 sont lancés et seul le plus faible est conservé.</div>`;
+ }else if(gameSystem==="cabinet_des_murmures"){
+   $("diceCount").min="1";
+   if(Number($("diceCount").value)<1) $("diceCount").value="1";
+   $("diceSides").value="6";
+   $("diceSides").disabled=true;
+   $("modifier").disabled=false;
+   h+=`<label class="litm-burn" for="cdmEmbellie" style="margin-top:10px">
+     <input id="cdmEmbellie" type="checkbox" ${systemUiState.cabinet_des_murmures.embellie?"checked":""} onchange="systemUiState.cabinet_des_murmures.embellie=this.checked">
+     <span>Tenter une embellie</span>
+   </label>
+   <div class="muted" style="font-size:.72rem;margin-top:8px;line-height:1.4">Uniquement des D6 : on garde le meilleur dé + modificateur. Avec Embellie : chaque 1 annule un 6. S’il ne reste aucun dé : 0. S’il reste au moins un 1 : Désastre. S’il reste au moins un 6 : on additionne les 6 restants + le meilleur dé suivant (ou un D6 relancé tant qu’il donne 6).</div>`;
  }else{
    $("diceCount").min="1";
  }
@@ -1634,6 +1676,9 @@ function currentDice(){
    const pool=Number($("diceCount").value);
    return [{label:pool<=0?"Action 0 dé":"Action",count:pool<=0?2:pool,sides:6,sign:1}];
  }
+ if(gameSystem==="cabinet_des_murmures"){
+   return [{label:"Dés",count:Math.max(1,Number($("diceCount").value||1)),sides:6,sign:1}];
+ }
  return [{label:"Dés",count:Number($("diceCount").value),sides:Number($("diceSides").value),sign:1}];
 }
 window.sendRoll=async(diceOverride=null,nameOverride=null,modOverride=null,metadataOverride=null,rollTypeOverride=null)=>{
@@ -1700,6 +1745,10 @@ window.sendRoll=async(diceOverride=null,nameOverride=null,modOverride=null,metad
   if(effectiveSystem==="band_of_blades" && metadata.zero_dice==null){
     metadata.zero_dice=Number($("diceCount")?.value||0)<=0;
   }
+  if(effectiveSystem==="cabinet_des_murmures"){
+    if($("cdmEmbellie")) systemUiState.cabinet_des_murmures.embellie=!!$("cdmEmbellie").checked;
+    if(metadata.cdm_embellie==null) metadata.cdm_embellie=!!systemUiState.cabinet_des_murmures.embellie;
+  }
   if(effectiveSystem==="assassins_creed"){
     if(metadata.approach==null) metadata.approach=$("acApproach")?.value||"Action";
     if(metadata.difficulty==null) metadata.difficulty=Number($("acDifficulty")?.value||2);
@@ -1731,6 +1780,7 @@ window.sendRoll=async(diceOverride=null,nameOverride=null,modOverride=null,metad
 
   const initialRoll=normalizeStoredRollRecord(data.roll);
   if(effectiveSystem==="l5a") return await finishL5(initialRoll,roomAtLaunch);
+  if(effectiveSystem==="cabinet_des_murmures") return await finishCabinetDesMurmures(initialRoll,roomAtLaunch);
   const needsExplosion=effectiveSystem==="vampire_dark_ages" && metadata.specialty && vampireRollNeedsExplosion(initialRoll);
   if(needsExplosion){
     // Do not flash the unresolved root result. The final composite will be shown
@@ -1836,6 +1886,7 @@ function rollConfigText(r){
  const rollSystem=r.metadata?.game_system_key||r.roll_type||"generic";
  if(rollSystem==="l5a") return l5ConfigText(r);
  if(rollSystem==="band_of_blades" && r.metadata?.zero_dice) return "0 dé → 2D6, garder le plus faible";
+ if(rollSystem==="cabinet_des_murmures") return cabinetDesMurmuresConfigText(r);
  if(rollSystem==="assassins_creed") return "6 dés Match";
  if(rollSystem==="fabula_ultima") return fabulaUltimaConfigText(r);
  if(rollSystem==="daggerheart") return daggerheartConfigText(r);
@@ -1986,6 +2037,164 @@ function bandOfBladesOutcome(r){
  else {status="ÉCHEC / CONSÉQUENCE";kind="failure";}
 
  return {vals,best:kept,kept,sixes,critical,zeroDice,status,kind};
+}
+
+function cabinetDesMurmuresOutcome(r){
+ const initialVals=(r.dice?.[0]?.results||[]).map(Number);
+ const bonusVals=(r.dice?.[1]?.results||[]).map(Number);
+ const mod=Number(r.modifier||0);
+ const embellie=!!r.metadata?.cdm_embellie;
+ const modStr=mod?` ${mod>0?"+":"−"} ${Math.abs(mod)}`:"";
+
+ if(!embellie){
+   const best=initialVals.length?Math.max(...initialVals):0;
+   const keptIndex=initialVals.indexOf(best);
+   const total=best+mod;
+   const states=initialVals.map((_,i)=>i===keptIndex?"kept":"discarded");
+   return {
+     initialVals,bonusVals,mod,embellie,
+     kind:"normal",pending:false,
+     diceResult:best,total,displayTotal:String(total),
+     status:mod?`Meilleur dé (${best})${modStr}`:`Meilleur dé : ${best}`,
+     detail:mod?`Meilleur dé : ${best}${modStr} = ${total}`:"",
+     states,cancelledPairs:0,remOnes:0,remSixes:0
+   };
+ }
+
+ const ones=initialVals.filter(v=>v===1).length;
+ const sixes=initialVals.filter(v=>v===6).length;
+ const cancelledPairs=Math.min(ones,sixes);
+ let cancel1=cancelledPairs, cancel6=cancelledPairs;
+ const states=initialVals.map(v=>{
+   if(v===1 && cancel1>0){cancel1--;return "cancelled";}
+   if(v===6 && cancel6>0){cancel6--;return "cancelled";}
+   if(v===1) return "one";
+   if(v===6) return "six";
+   return "other";
+ });
+
+ const remOnes=ones-cancelledPairs;
+ const remSixes=sixes-cancelledPairs;
+ const remOther=initialVals.filter((_,i)=>states[i]==="other");
+
+ if(remOnes===0 && remSixes===0 && remOther.length===0){
+   const total=0+mod;
+   return {
+     initialVals,bonusVals,mod,embellie,
+     kind:"zero",pending:false,
+     diceResult:0,total,displayTotal:String(total),
+     status:"Aucun dé restant (0)",
+     detail:`${cancelledPairs} paire(s) 1/6 annulée(s) → jet = 0${modStr}${mod?` = ${total}`:""}`,
+     states,cancelledPairs,remOnes,remSixes
+   };
+ }
+
+ if(remOnes>0){
+   return {
+     initialVals,bonusVals,mod,embellie,
+     kind:"disaster",pending:false,
+     diceResult:null,total:null,displayTotal:"Désastre",
+     status:"Désastre",
+     detail:`${remOnes} résultat(s) de 1 restant(s)${cancelledPairs?` (${cancelledPairs} paire(s) 1/6 annulée(s))`:""}`,
+     states,cancelledPairs,remOnes,remSixes
+   };
+ }
+
+ if(remSixes>0){
+   if(remOther.length>0){
+     const nextBest=Math.max(...remOther);
+     let markedBest=false;
+     const finalStates=states.map((st,i)=>{
+       if(st==="other" && !markedBest && initialVals[i]===nextBest){markedBest=true;return "kept";}
+       return st;
+     });
+     const diceResult=(remSixes*6)+nextBest;
+     const total=diceResult+mod;
+     return {
+       initialVals,bonusVals,mod,embellie,
+       kind:"embellie",pending:false,
+       diceResult,total,displayTotal:String(total),
+       status:"Embellie !",
+       detail:`${remSixes} × 6 + ${nextBest} (meilleur suivant)${modStr} = ${total}${cancelledPairs?` · ${cancelledPairs} paire(s) 1/6 annulée(s)`:""}`,
+       states:finalStates,cancelledPairs,remOnes,remSixes
+     };
+   }
+   const pending=bonusVals.length===0 || bonusVals[bonusVals.length-1]===6;
+   const bonusSum=bonusVals.reduce((s,v)=>s+v,0);
+   const diceResult=(remSixes*6)+bonusSum;
+   const total=diceResult+mod;
+   return {
+     initialVals,bonusVals,mod,embellie,
+     kind:"embellie",pending,
+     diceResult,total,displayTotal:pending?"…":String(total),
+     status:pending?"Embellie (relance en cours…)":"Embellie !",
+     detail:`${remSixes} × 6 + relance (${bonusVals.join(" + ")||"…"})${modStr}${pending?"":` = ${total}`}${cancelledPairs?` · ${cancelledPairs} paire(s) 1/6 annulée(s)`:""}`,
+     states,cancelledPairs,remOnes,remSixes
+   };
+ }
+
+ const best=Math.max(...remOther);
+ let markedBest=false;
+ const finalStates=states.map((st,i)=>{
+   if(st==="other" && !markedBest && initialVals[i]===best){markedBest=true;return "kept";}
+   return st;
+ });
+ const total=best+mod;
+ return {
+   initialVals,bonusVals,mod,embellie,
+   kind:"normal",pending:false,
+   diceResult:best,total,displayTotal:String(total),
+   status:"Meilleur dé restant",
+   detail:`Meilleur dé restant : ${best}${modStr}${mod?` = ${total}`:""}${cancelledPairs?` · ${cancelledPairs} paire(s) 1/6 annulée(s)`:""}`,
+   states:finalStates,cancelledPairs,remOnes,remSixes
+ };
+}
+
+function cabinetDesMurmuresConfigText(r){
+ const count=r.metadata?.cdm_initial_dice?.length??r.dice?.[0]?.count??r.dice?.[0]?.results?.length??1;
+ const mod=Number(r.modifier||0);
+ const modStr=mod?` ${mod>0?"+":"−"} ${Math.abs(mod)}`:"";
+ return `${count}D6${modStr}${r.metadata?.cdm_embellie?" · Embellie":""}`;
+}
+
+function cabinetDesMurmuresDiceHtml(r){
+ const c=cabinetDesMurmuresOutcome(r);
+ const initHtml=c.initialVals.map((v,i)=>{
+   const st=c.states[i];
+   const cls=st==="cancelled"?"cdm-cancelled":st==="one"?"one":(st==="six"||st==="kept")?"success":"";
+   return `<span class="die ${cls}">${esc(v)}</span>`;
+ }).join("");
+ const bonusHtml=c.bonusVals.map(v=>`<span class="die cdm-bonus" title="Dé bonus d'Embellie">${esc(v)}</span>`).join("");
+ return initHtml+(bonusHtml?`<span class="muted" style="align-self:center;font-size:.75rem;margin:0 2px">+</span>${bonusHtml}`:"");
+}
+
+async function finishCabinetDesMurmures(initial,room){
+ let r=normalizeRollForDisplay(initial);
+ const initialDice=(initial.dice?.[0]?.results||[]).map(Number);
+ const bonusPrior=[];
+ let guard=0;
+ while(cabinetDesMurmuresOutcome(r).pending && guard<100){
+   guard++;
+   const {data,error}=await supabase.functions.invoke("roll-dice",{body:{
+     channel_id:room,project_key:"universal_dice_roller",roll_type:"cabinet_des_murmures",
+     roll_name:initial.roll_name,modifier:Number(initial.modifier||0),
+     dice:[{label:"Embellie (D6)",count:1,sides:6,sign:1}],
+     metadata:{
+       ...initial.metadata,
+       cdm_root:initial.id,
+       cdm_initial_dice:initialDice,
+       cdm_bonus_prior:[...bonusPrior]
+     }
+   }});
+   if(error || !data?.ok){
+     if(channelId===room) await loadHistory();
+     throw new Error("Relance d’Embellie interrompue. Le jet reste incomplet dans l’historique.");
+   }
+   const rolledVal=Number(data.roll?.dice?.[0]?.results?.[0]);
+   if(Number.isFinite(rolledVal)) bonusPrior.push(rolledVal);
+   r=normalizeRollForDisplay(data.roll);
+ }
+ if(channelId===room) processIncomingRoll(r,true);
 }
 
 const AC_FACE_IMAGES=["data:image/jpeg;base64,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", "data:image/jpeg;base64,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", "data:image/jpeg;base64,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", "data:image/jpeg;base64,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", "data:image/jpeg;base64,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", "data:image/jpeg;base64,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"];
@@ -2273,6 +2482,15 @@ function normalizeRollForDisplay(r){
  r=normalizeStoredRollRecord(r);
  if(r?.metadata?.reroll_partial) return buildCompositeRerollRobust(r);
  if(r?.metadata?.vampire_explosion_partial) return buildVampireExplosionComposite(r);
+ if(r?.metadata?.cdm_root && Array.isArray(r?.metadata?.cdm_initial_dice)){
+   const initial=r.metadata.cdm_initial_dice.map(Number);
+   const prior=(Array.isArray(r.metadata.cdm_bonus_prior)?r.metadata.cdm_bonus_prior:[]).map(Number);
+   const current=(r.dice?.[0]?.results||[]).map(Number);
+   const bonus=[...prior,...current];
+   const dice=[{label:"Dés",count:initial.length,sides:6,sign:1,results:initial}];
+   if(bonus.length) dice.push({label:"Embellie (D6)",count:bonus.length,sides:6,sign:1,results:bonus});
+   return {...r,dice};
+ }
  return r;
 }
 
@@ -2607,6 +2825,10 @@ function processIncomingRoll(raw,showToastNow=true,options={}){
    if(l5Outcome(r).pending) return r;
    history=history.filter(x=>x.id===r.id || (x.metadata?.l5_root||x.id)!==(r.metadata.l5_root||r.id));
  }
+ if(rollSystemKey(r)==="cabinet_des_murmures"){
+   if(cabinetDesMurmuresOutcome(r).pending) return r;
+   history=history.filter(x=>x.id===r.id || (x.metadata?.cdm_root||x.id)!==(r.metadata?.cdm_root||r.id));
+ }
  // Specialty rolls containing a 10 are not final yet. Intermediate explosion
  // waves are likewise technical records and must never flash as final results.
  if(vampireResolutionIsPending(r) && options.forcePendingDisplay!==true) return r;
@@ -2648,6 +2870,8 @@ function processIncomingRoll(raw,showToastNow=true,options={}){
 function showResult(r){
  r=normalizeRollForDisplay(r);
  $("resultHero").classList.remove("hidden");
+ $("resultTotal").className="result-total";
+ $("resultTotal").style.fontSize="";
  $("resultName").innerHTML=`${rerollPrefix(r)}${esc(r.roll_name||"Jet")}${isPrivateRoll(r)?'<span class="private-badge">PRIVÉ MJ</span>':""}<div class="vamp-detail" style="margin-top:4px">${esc(rollConfigText(r))}</div>`;
 
  const rollSystem=rollSystemKey(r);
@@ -2719,7 +2943,21 @@ function showResult(r){
      <div class="vamp-detail">${b.zeroDice?`Dé conservé (le plus faible) : ${b.kept}`:`Meilleur dé : ${b.best}`}${b.critical?` · ${b.sixes} résultats de 6`:""} · ${esc(rollConfigText(r))}</div>
      ${rerollControlsHtml(r)}`;
 
+ }else if(rollSystem==="cabinet_des_murmures"){
+   const c=cabinetDesMurmuresOutcome(r);
+   const totalEl=$("resultTotal");
+   totalEl.textContent=c.displayTotal;
+   totalEl.className=`result-total ${c.kind==="disaster"?"cdm-disaster":c.kind==="embellie"?"cdm-embellie":""}`;
+   totalEl.style.fontSize=c.kind==="disaster"?"clamp(1.8rem,6vw,2.6rem)":"";
+   $("resultInterpret").innerHTML=`
+     <div class="dice-line" style="justify-content:center">${cabinetDesMurmuresDiceHtml(r)}</div>
+     <div class="dh-status ${c.kind==="disaster"?"cdm-disaster":c.kind==="embellie"?"cdm-embellie":c.kind==="zero"?"cdm-zero":"good"}">${esc(c.status)}</div>
+     ${c.detail?`<div class="vamp-detail">${esc(c.detail)}</div>`:""}`;
+
  }else{
+   const totalEl=$("resultTotal");
+   totalEl.className="result-total";
+   totalEl.style.fontSize="";
    $("resultTotal").textContent=r.total;
    $("resultInterpret").innerHTML=`
      <div class="dice-line labeled" style="justify-content:center">${genericDiceHtml(r,canReroll)}</div>
@@ -3053,6 +3291,11 @@ async function loadHistory(){
      if(seenExplosionChains.has(root)) return false;
      seenExplosionChains.add(root);
    }
+   if(rollSystemKey(r)==="cabinet_des_murmures"){
+     const root=r.metadata?.cdm_root||r.id;
+     if(seenExplosionChains.has(root)) return false;
+     seenExplosionChains.add(root);
+   }
    const chain=r.metadata?.vampire_explosion_chain_id;
    if(!chain) return true;
    if(seenExplosionChains.has(chain)) return false;
@@ -3143,6 +3386,10 @@ function renderHistory(){
      const b=bandOfBladesOutcome(r);
      return `<div class="roll"><div class="roll-head"><div><div class="roll-title">${rerollPrefix(r)}${esc(r.roll_name||"Jet")}</div><div class="roll-sub">${esc(r.character_name||r.player_name||"Participant")} · ${esc(rollConfigText(r))} · Band of Blades · ${new Date(r.created_at).toLocaleTimeString()}</div></div><div class="roll-total">${b.best}</div></div><div class="dice-line">${historyDiceHtml(r,(v)=>Number(v)===6?"success":"")}</div><div class="dh-status ${b.critical?"dh-critical":b.kind==="success"?"good":""}" style="font-size:.8rem">${esc(b.status)}</div>${b.zeroDice?`<div class="roll-sub">0 dé : résultat conservé = ${b.kept} (le plus faible)</div>`:b.critical?`<div class="roll-sub">${b.sixes} résultats de 6</div>`:""}${rerolledResultNoteHtml(r)}</div>`;
    }
+   if(rollSystem==="cabinet_des_murmures"){
+     const c=cabinetDesMurmuresOutcome(r);
+     return `<div class="roll"><div class="roll-head"><div><div class="roll-title">${rerollPrefix(r)}${esc(r.roll_name||"Jet")}</div><div class="roll-sub">${esc(r.character_name||r.player_name||"Participant")} · ${esc(rollConfigText(r))} · Cabinet des Murmures · ${new Date(r.created_at).toLocaleTimeString()}</div></div><div class="roll-total ${c.kind==="disaster"?"cdm-disaster":c.kind==="embellie"?"cdm-embellie":""}" ${c.kind==="disaster"?'style="font-size:1rem"':""}>${esc(c.displayTotal)}</div></div><div class="dice-line">${cabinetDesMurmuresDiceHtml(r)}</div><div class="dh-status ${c.kind==="disaster"?"cdm-disaster":c.kind==="embellie"?"cdm-embellie":c.kind==="zero"?"cdm-zero":"good"}" style="font-size:.8rem">${esc(c.status)}</div>${c.detail?`<div class="roll-sub">${esc(c.detail)}</div>`:""}</div>`;
+   }
    return `<div class="roll"><div class="roll-head"><div><div class="roll-title">${rerollPrefix(r)}${esc(r.roll_name||"Jet")}</div><div class="roll-sub">${esc(r.character_name||r.player_name||"Participant")} · ${esc(rollConfigText(r))} · ${esc(SYSTEMS[rollSystem]?.label||"Générique")} · ${new Date(r.created_at).toLocaleTimeString()}</div></div><div class="roll-total">${esc(r.total)}</div></div><div class="dice-line labeled">${historyDiceHtml(r,(v,g)=>Number(g.sign)===-1?"neg":"",true)}</div>${r.metadata?.reroll?`<div class="roll-sub">Relance partielle : ${Number(r.metadata?.rerolled_count||0)} dé(s) remplacé(s)</div>`:""}${rerolledResultNoteHtml(r)}</div>`;
  }).join("");
 }
@@ -3156,6 +3403,7 @@ function favoriteConfig(f){
  let config=(parts.length?parts.join(" + ").replace("+ 1D","+ 1D"):"Jet")+(mod?` ${mod>0?"+":"−"} ${Math.abs(mod)}`:"");
  const fs=f.metadata?.game_system_key||f.roll_type||"generic";
  if(fs==="l5a") config=l5ConfigText(f);
+ if(fs==="cabinet_des_murmures") config=cabinetDesMurmuresConfigText(f);
  if(fs==="vampire_dark_ages") config+=` · Diff. ${Number(f.metadata?.difficulty||6)}${f.metadata?.specialty?" · Spécialité":""}`;
  if(fs==="assassins_creed") config=`${f.metadata?.approach||"Action"} ${Number(f.metadata?.difficulty||2)} · 6 dés Match`;
  if(fs==="fabula_ultima"){
@@ -3196,6 +3444,10 @@ window.saveFavorite=async()=>{
   }
   if(effectiveSystem==="band_of_blades"){
     metadata.zero_dice=Number($("diceCount")?.value||0)<=0;
+  }
+  if(effectiveSystem==="cabinet_des_murmures"){
+    if($("cdmEmbellie")) systemUiState.cabinet_des_murmures.embellie=!!$("cdmEmbellie").checked;
+    metadata.cdm_embellie=!!systemUiState.cabinet_des_murmures.embellie;
   }
   if(effectiveSystem==="assassins_creed"){
     metadata.approach=$("acApproach")?.value||"Action";
@@ -3244,6 +3496,9 @@ window.runFavorite=id=>{
    systemUiState.vampire.difficulty=Number(f.metadata?.difficulty||6);
    systemUiState.vampire.specialty=!!f.metadata?.specialty;
  }
+ if(favSystem==="cabinet_des_murmures"){
+   systemUiState.cabinet_des_murmures.embellie=!!f.metadata?.cdm_embellie;
+ }
  if(favSystem==="generic"){
    if(Array.isArray(f.metadata?.generic_groups) && f.metadata.generic_groups.length){
      genericGroups=f.metadata.generic_groups.map(g=>({
@@ -3267,6 +3522,11 @@ window.runFavorite=id=>{
  if($("rollPrivateToGm")) $("rollPrivateToGm").checked=f.metadata?.visibility==="gm_private";
  if(favSystem==="band_of_blades"){
    $("diceCount").value=f.metadata?.zero_dice?0:Number(f.dice?.[0]?.count||1);
+ }
+ if(favSystem==="cabinet_des_murmures"){
+   $("diceCount").value=Math.max(1,Number(f.dice?.[0]?.count||1));
+   $("modifier").value=Number(f.modifier||0);
+   if($("cdmEmbellie")) $("cdmEmbellie").checked=!!systemUiState.cabinet_des_murmures.embellie;
  }
  if(favSystem==="assassins_creed"){
    if($("acApproach")) $("acApproach").value=f.metadata?.approach||"Action";
@@ -3328,6 +3588,10 @@ function rollToastText(r){
    const best=vals.length?Math.max(...vals):0;
    return `${who} · ${name} : ${best}`;
  }
+ if(rollSystem==="cabinet_des_murmures"){
+   const c=cabinetDesMurmuresOutcome(r);
+   return `${who} · ${name} : ${c.displayTotal}`;
+ }
  if(rollSystem==="legend_in_the_mist"){
    const o=legendInTheMistOutcome(r);
    return `${who} · ${name} : ${o.status}`;
@@ -3345,6 +3609,7 @@ async function hydrateRealtimeRoll(row){
  // minimal que Realtime peut fournir.
  const technical=!!(
    base.metadata?.l5_root ||
+   base.metadata?.cdm_root ||
    base.metadata?.reroll_partial ||
    base.metadata?.vampire_explosion_partial ||
    String(base.roll_name||"").startsWith("Relance ·") ||
