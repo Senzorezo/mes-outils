@@ -1136,8 +1136,7 @@ function renderTree() {
         title="Défaut associé à ${esc(sep.name)} : ${esc(sep.defect)}${owner ? ` · Approprié par ${esc(owner.name)}` : ""}"
         onclick="handleDefectClick('${sep.id}')"
         oncontextmenu="event.preventDefault();openNodeMenu(event,'${sep.id}')">
-        <span class="defect-label">${esc(sep.defect)}</span>
-        ${owner ? `<span class="defect-skull-token" title="${esc(owner.name)} · ${esc(sep.defect)}">💀</span>` : ""}
+        ${owner ? `<span class="defect-label">${esc(sep.defect)}</span><span class="defect-skull-token" title="${esc(owner.name)} · ${esc(sep.defect)}">💀</span>` : ""}
       </button>
     `;
   }).join("");
