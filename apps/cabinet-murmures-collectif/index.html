@@ -92,6 +92,12 @@ button{cursor:pointer}
   background:color-mix(in srgb,var(--spirit-color,var(--gold)) 18%,var(--panel2));
   box-shadow:0 0 0 1px var(--spirit-color,var(--gold)),0 0 12px color-mix(in srgb,var(--spirit-color,var(--gold)) 35%,transparent);
 }
+.spirit-trigram-tag{
+  color:var(--muted);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.04em;
+}
 .spirit-dot{
   width:13px;
   height:13px;
@@ -237,6 +243,7 @@ button{cursor:pointer}
   align-items:center;
   justify-content:center;
   transition:transform .14s ease,box-shadow .2s ease,background .2s ease;
+  z-index:2;
 }
 .sephirah-node:hover{
   transform:translate(-50%,-50%) scale(1.06);
@@ -277,14 +284,79 @@ button{cursor:pointer}
   align-items:center;
   justify-content:center;
   color:#fff;
-  text-shadow:0 1px 3px rgba(0,0,0,.85);
+  text-shadow:0 1px 3px rgba(0,0,0,.9);
   font-weight:900;
-  font-size:clamp(9px,1.1vw,12px);
+  font-size:clamp(10px,1.15vw,13px);
+  letter-spacing:.04em;
   line-height:1.05;
   padding:2px;
   text-align:center;
   overflow:hidden;
   pointer-events:none;
+}
+
+/* SMALL DEFECT CIRCLES */
+.defect-node{
+  position:absolute;
+  width:6.8%;
+  aspect-ratio:1 / 1;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.12);
+  background:transparent;
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:3;
+  transition:transform .14s ease,box-shadow .2s ease;
+}
+.defect-node:hover{
+  transform:translate(-50%,-50%) scale(1.12);
+  border-color:rgba(212,175,55,.65);
+}
+.defect-node.appropriated{
+  border-color:var(--owner-color);
+  box-shadow:
+    0 0 0 3px var(--owner-color),
+    0 0 14px 4px var(--owner-color);
+}
+.defect-skull-token{
+  width:88%;
+  height:88%;
+  border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--owner-color) 65%,#fff),var(--owner-color) 62%,color-mix(in srgb,var(--owner-color) 65%,#000));
+  border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:0 3px 10px rgba(0,0,0,.85);
+  display:grid;
+  place-items:center;
+  font-size:clamp(10px,1.25vw,15px);
+  line-height:1;
+  pointer-events:none;
+}
+.defect-label{
+  position:absolute;
+  top:-17px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:1px 6px;
+  border-radius:999px;
+  background:rgba(12,10,9,.86);
+  border:1px solid rgba(180,165,140,.35);
+  color:#dfd4c3;
+  font-size:clamp(7.5px,0.78vw,9.5px);
+  font-weight:800;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  pointer-events:none;
+  box-shadow:0 2px 6px rgba(0,0,0,.7);
+}
+.defect-node.appropriated .defect-label{
+  background:color-mix(in srgb,var(--owner-color) 32%,#120f0d);
+  border-color:var(--owner-color);
+  color:#fff;
+  box-shadow:0 0 10px var(--owner-color);
 }
 
 /* RIGHT PANE: FICHE DE CORPS */
@@ -353,6 +425,7 @@ button{cursor:pointer}
   font-size:11.5px;
   font-weight:800;
 }
+.attr-pill:hover{border-color:var(--gold);color:var(--text)}
 .attr-pill.active{
   background:#5d4616;
   border-color:var(--gold);
@@ -455,25 +528,37 @@ button{cursor:pointer}
   border:1px solid #6e2d2d;
   background:linear-gradient(90deg,rgba(184,50,50,.18),rgba(25,16,16,.8));
 }
-.malus-bar label{
+.malus-label-wrap{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.malus-label-wrap strong{
   font-size:12px;
   font-weight:800;
   letter-spacing:.06em;
   text-transform:uppercase;
   color:#ffb8b8;
 }
-.malus-bar input{
-  width:140px;
+.malus-label-wrap small{
+  font-size:10.5px;
+  color:var(--muted);
+}
+.malus-value{
+  min-width:74px;
   background:var(--panel);
   border:1px solid #8a3d3d;
   border-radius:6px;
-  padding:5px 9px;
-  font-size:13px;
-  font-weight:800;
+  padding:5px 12px;
+  font-size:17px;
+  font-weight:900;
   text-align:center;
   color:#fff;
 }
-.malus-bar input:focus{outline:none;border-color:#ff8585}
+.malus-value.negative{
+  color:#ff8f8f;
+  border-color:#c84747;
+}
 
 /* FREE TEXT AREAS */
 .text-grid{
@@ -512,7 +597,7 @@ button{cursor:pointer}
 .node-menu{
   position:fixed;
   z-index:200;
-  min-width:220px;
+  min-width:230px;
   background:var(--panel2);
   border:1px solid var(--gold);
   border-radius:10px;
@@ -556,7 +641,7 @@ button{cursor:pointer}
   padding:16px;
 }
 .modal-box{
-  width:min(400px,100%);
+  width:min(420px,100%);
   background:var(--panel2);
   border:1px solid var(--gold);
   border-radius:12px;
@@ -564,6 +649,12 @@ button{cursor:pointer}
   box-shadow:0 20px 50px rgba(0,0,0,.85);
 }
 .modal-box h3{margin:0 0 12px;font-size:15px;color:var(--gold)}
+.spirit-form-row{
+  display:grid;
+  grid-template-columns:1fr 92px;
+  gap:8px;
+  margin-bottom:10px;
+}
 .swatches{
   display:flex;
   flex-wrap:wrap;
@@ -673,8 +764,11 @@ button{cursor:pointer}
         </h2>
         <div class="health-grid" id="healthGrid"></div>
         <div class="malus-bar">
-          <label for="malusTotalInput">Malus Total</label>
-          <input id="malusTotalInput" type="text" placeholder="0" oninput="updateBodyField('malusTotal', this.value)">
+          <div class="malus-label-wrap">
+            <strong>Malus Total</strong>
+            <small>-1 par zone ayant au moins une case cochée après ●</small>
+          </div>
+          <div id="malusTotalDisplay" class="malus-value">0</div>
         </div>
       </div>
 
@@ -717,8 +811,16 @@ button{cursor:pointer}
 <div id="spiritModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSpiritModal()">
   <div class="modal-box">
     <h3 id="spiritModalTitle">Nouvel esprit</h3>
-    <label for="spiritNameInput" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px">Nom de l’esprit</label>
-    <input id="spiritNameInput" type="text" placeholder="Ex. : Alexandre" style="width:100%;background:var(--panel);border:1px solid var(--line-bright);border-radius:8px;padding:8px 10px;margin-bottom:10px">
+    <div class="spirit-form-row">
+      <div>
+        <label for="spiritNameInput" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px">Nom de l’esprit</label>
+        <input id="spiritNameInput" type="text" placeholder="Ex. : Alexandre" style="width:100%;background:var(--panel);border:1px solid var(--line-bright);border-radius:8px;padding:8px 10px">
+      </div>
+      <div>
+        <label for="spiritTrigramInput" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px">Trigramme</label>
+        <input id="spiritTrigramInput" type="text" maxlength="3" placeholder="ALE" style="width:100%;background:var(--panel);border:1px solid var(--line-bright);border-radius:8px;padding:8px 10px;text-transform:uppercase;text-align:center;font-weight:800">
+      </div>
+    </div>
     <label style="font-size:12px;font-weight:700;color:var(--muted);display:block">Couleur du jeton</label>
     <div class="swatches" id="spiritSwatches"></div>
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
@@ -752,16 +854,16 @@ const SPIRIT_PALETTE = [
 ];
 
 const SEPHIROT = [
-  { id: "kether",   name: "Kether",   virtue: "Courageux",     x: 49.94, y: 13.69 },
-  { id: "binah",    name: "Binah",    virtue: "Intelligent",   x: 24.15, y: 24.96 },
-  { id: "chokmah",  name: "Chokmah",  virtue: "Sensible",      x: 75.47, y: 24.95 },
-  { id: "geburah",  name: "Geburah",  virtue: "Autoritaire",   x: 24.15, y: 43.07 },
-  { id: "chesed",   name: "Chesed",   virtue: "Ouvert",        x: 75.46, y: 43.08 },
-  { id: "tiferet",  name: "Tiferet",  virtue: "Serein",        x: 49.94, y: 51.81 },
-  { id: "hod",      name: "Hod",      virtue: "Savant",        x: 24.14, y: 61.60 },
-  { id: "netzach",  name: "Netzach",  virtue: "Charismatique", x: 75.46, y: 61.60 },
-  { id: "yesod",    name: "Yesod",    virtue: "Attentif",      x: 49.94, y: 69.96 },
-  { id: "malkuth",  name: "Malkuth",  virtue: "Coordonné",     x: 49.94, y: 88.41 }
+  { id: "kether",   name: "Kether",   virtue: "Courageux",     defect: "Imprudent",     x: 49.94, y: 13.69, dx: 60.5, dy: 18.4 },
+  { id: "binah",    name: "Binah",    virtue: "Intelligent",   defect: "Froid",         x: 24.15, y: 24.96, dx: 13.9, dy: 29.7 },
+  { id: "chokmah",  name: "Chokmah",  virtue: "Sensible",      defect: "Superstitieux", x: 75.47, y: 24.95, dx: 85.7, dy: 29.7 },
+  { id: "geburah",  name: "Geburah",  virtue: "Autoritaire",   defect: "Intolérant",    x: 24.15, y: 43.07, dx: 13.9, dy: 47.8 },
+  { id: "chesed",   name: "Chesed",   virtue: "Ouvert",        defect: "Jaloux",        x: 75.46, y: 43.08, dx: 85.7, dy: 47.8 },
+  { id: "tiferet",  name: "Tiferet",  virtue: "Serein",        defect: "Indifférent",   x: 49.94, y: 51.81, dx: 60.5, dy: 56.5 },
+  { id: "hod",      name: "Hod",      virtue: "Savant",        defect: "Orgueilleux",   x: 24.14, y: 61.60, dx: 13.9, dy: 66.3 },
+  { id: "netzach",  name: "Netzach",  virtue: "Charismatique", defect: "Manipulateur",  x: 75.46, y: 61.60, dx: 85.7, dy: 66.3 },
+  { id: "yesod",    name: "Yesod",    virtue: "Attentif",      defect: "Maniaque",      x: 49.94, y: 69.96, dx: 60.5, dy: 74.7 },
+  { id: "malkuth",  name: "Malkuth",  virtue: "Coordonné",     defect: "Avide",         x: 49.94, y: 88.41, dx: 60.5, dy: 93.1 }
 ];
 
 const ATTRIBUTES = [
@@ -778,13 +880,22 @@ const ATTRIBUTES = [
 
 // Exact wound circles before and after the black separator dot (●)
 const HEALTH_ZONES = [
-  { id: "head",      label: "2 : Tête",         before: 1, after: 2 },
-  { id: "torso",     label: "9-10 : Torse",     before: 3, after: 3 },
-  { id: "rightArm",  label: "3-5 : Bras droit", before: 2, after: 2 },
-  { id: "leftArm",   label: "6-8 : Bras gauche",before: 2, after: 2 },
-  { id: "rightLeg",  label: "11 : Jambe droite",before: 2, after: 2 },
-  { id: "leftLeg",   label: "12 : Jambe gauche",before: 2, after: 2 }
+  { id: "head",      label: "2 : Tête",          before: 1, after: 2 },
+  { id: "torso",     label: "9-10 : Torse",      before: 3, after: 3 },
+  { id: "rightArm",  label: "3-5 : Bras droit",  before: 2, after: 2 },
+  { id: "leftArm",   label: "6-8 : Bras gauche", before: 2, after: 2 },
+  { id: "rightLeg",  label: "11 : Jambe droite", before: 2, after: 2 },
+  { id: "leftLeg",   label: "12 : Jambe gauche", before: 2, after: 2 }
 ];
+
+function defaultTrigramFromName(name) {
+  const clean = String(name || "").trim().replace(/[^a-zA-ZÀ-ÿ0-9\s]/g, "");
+  if (!clean) return "ESP";
+  const parts = clean.split(/\s+/).filter(Boolean);
+  if (parts.length >= 3) return (parts[0][0] + parts[1][0] + parts[2][0]).toUpperCase();
+  if (parts.length === 2) return (parts[0].slice(0, 2) + parts[1][0]).toUpperCase();
+  return clean.slice(0, 3).toUpperCase();
+}
 
 function createDefaultState() {
   const nodes = {};
@@ -802,9 +913,9 @@ function createDefaultState() {
   });
   return {
     spirits: [
-      { id: "sp_1", name: "Esprit 1", color: "#c83e3e" },
-      { id: "sp_2", name: "Esprit 2", color: "#d4af37" },
-      { id: "sp_3", name: "Esprit 3", color: "#3e78c8" }
+      { id: "sp_1", name: "Esprit 1", trigram: "ES1", color: "#c83e3e" },
+      { id: "sp_2", name: "Esprit 2", trigram: "ES2", color: "#d4af37" },
+      { id: "sp_3", name: "Esprit 3", trigram: "ES3", color: "#3e78c8" }
     ],
     activeSpiritId: "sp_1",
     interactionMode: "token",
@@ -812,7 +923,6 @@ function createDefaultState() {
     body: {
       attributes,
       health,
-      malusTotal: "",
       description: "",
       equipment: "",
       weapons: "",
@@ -833,9 +943,16 @@ function loadState() {
     if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw);
     const def = createDefaultState();
+    const spirits = Array.isArray(parsed.spirits)
+      ? parsed.spirits.map(sp => ({
+          ...sp,
+          trigram: (sp.trigram || defaultTrigramFromName(sp.name)).toUpperCase().slice(0, 3)
+        }))
+      : def.spirits;
     return {
       ...def,
       ...parsed,
+      spirits,
       nodes: { ...def.nodes, ...(parsed.nodes || {}) },
       body: {
         ...def.body,
@@ -865,12 +982,9 @@ function getSpirit(id) {
   return state.spirits.find(s => s.id === id) || null;
 }
 
-function spiritInitials(name) {
-  const clean = String(name || "").trim();
-  if (!clean) return "?";
-  const parts = clean.split(/\s+/);
-  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-  return clean.slice(0, 3).toUpperCase();
+function spiritTrigram(sp) {
+  if (!sp) return "?";
+  return (sp.trigram || defaultTrigramFromName(sp.name)).toUpperCase().slice(0, 3);
 }
 
 function showToast(msg) {
@@ -890,10 +1004,11 @@ function renderSpirits() {
   }
   bar.innerHTML = state.spirits.map(sp => {
     const active = sp.id === state.activeSpiritId;
+    const tri = spiritTrigram(sp);
     return `
       <div class="spirit-pill ${active ? "active" : ""}" style="--spirit-color:${esc(sp.color)}" onclick="selectSpirit('${esc(sp.id)}')">
         <span class="spirit-dot"></span>
-        <span>${esc(sp.name)}</span>
+        <span>${esc(sp.name)} <span class="spirit-trigram-tag">(${esc(tri)})</span></span>
         <button type="button" class="spirit-edit-btn" title="Modifier l’esprit" onclick="event.stopPropagation();openSpiritModal('${esc(sp.id)}')">✎</button>
       </div>
     `;
@@ -911,6 +1026,7 @@ function openSpiritModal(id = null) {
   const sp = id ? getSpirit(id) : null;
   document.getElementById("spiritModalTitle").textContent = sp ? "Modifier l’esprit" : "Nouvel esprit";
   document.getElementById("spiritNameInput").value = sp ? sp.name : "";
+  document.getElementById("spiritTrigramInput").value = sp ? spiritTrigram(sp) : "";
   modalSelectedColor = sp ? sp.color : SPIRIT_PALETTE[state.spirits.length % SPIRIT_PALETTE.length];
   document.getElementById("spiritCustomColor").value = modalSelectedColor;
   document.getElementById("spiritDeleteBtn").classList.toggle("hidden", !sp);
@@ -942,15 +1058,19 @@ function saveSpiritModal() {
     showToast("Veuillez saisir un nom d’esprit.");
     return;
   }
+  const rawTri = document.getElementById("spiritTrigramInput").value.trim().toUpperCase().slice(0, 3);
+  const trigram = rawTri || defaultTrigramFromName(name);
+
   if (editingSpiritId) {
     const sp = getSpirit(editingSpiritId);
     if (sp) {
       sp.name = name;
+      sp.trigram = trigram;
       sp.color = modalSelectedColor;
     }
   } else {
     const newId = "sp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-    state.spirits.push({ id: newId, name, color: modalSelectedColor });
+    state.spirits.push({ id: newId, name, trigram, color: modalSelectedColor });
     state.activeSpiritId = newId;
   }
   saveState();
@@ -991,7 +1111,7 @@ function renderTree() {
     const occupant = node.occupiedBy ? getSpirit(node.occupiedBy) : null;
 
     const ownerStyle = owner ? `--owner-color:${esc(owner.color)};` : "";
-    const titleParts = [`${sep.name} (${sep.virtue})`];
+    const titleParts = [`${sep.name} (${sep.virtue} / Défaut : ${sep.defect})`];
     if (owner) titleParts.push(`Approprié par : ${owner.name}`);
     if (occupant) titleParts.push(`Occupé par : ${occupant.name}`);
 
@@ -1005,9 +1125,19 @@ function renderTree() {
         ${owner ? `<span class="owner-badge" title="Approprié par ${esc(owner.name)}">✦</span>` : ""}
         ${occupant ? `
           <span class="spirit-token" style="--token-color:${esc(occupant.color)}">
-            <span>${esc(spiritInitials(occupant.name))}</span>
+            <span>${esc(spiritTrigram(occupant))}</span>
           </span>
         ` : ""}
+      </button>
+
+      <button type="button"
+        class="defect-node ${owner ? "appropriated" : ""}"
+        style="left:${sep.dx}%;top:${sep.dy}%;${ownerStyle}"
+        title="Défaut associé à ${esc(sep.name)} : ${esc(sep.defect)}${owner ? ` · Approprié par ${esc(owner.name)}` : ""}"
+        onclick="handleDefectClick('${sep.id}')"
+        oncontextmenu="event.preventDefault();openNodeMenu(event,'${sep.id}')">
+        <span class="defect-label">${esc(sep.defect)}</span>
+        ${owner ? `<span class="defect-skull-token" title="${esc(owner.name)} · ${esc(sep.defect)}">💀</span>` : ""}
       </button>
     `;
   }).join("");
@@ -1020,6 +1150,11 @@ function handleNodeClick(nodeId) {
   } else {
     toggleNodeToken(nodeId);
   }
+}
+
+function handleDefectClick(nodeId) {
+  closeNodeMenu();
+  toggleNodeAppropriation(nodeId);
 }
 
 function toggleNodeToken(nodeId, spiritIdOverride = null) {
@@ -1035,7 +1170,15 @@ function toggleNodeToken(nodeId, spiritIdOverride = null) {
     showToast(`Nœud approprié par ${owner ? owner.name : "un autre esprit"} : seul cet esprit peut l’occuper.`);
     return;
   }
-  node.occupiedBy = (node.occupiedBy === spiritId) ? null : spiritId;
+  if (node.occupiedBy === spiritId) {
+    node.occupiedBy = null;
+  } else {
+    // Un esprit ne peut apparaître qu'une seule fois sur le plateau
+    Object.values(state.nodes).forEach(n => {
+      if (n.occupiedBy === spiritId) n.occupiedBy = null;
+    });
+    node.occupiedBy = spiritId;
+  }
   saveState();
   renderTree();
 }
@@ -1043,7 +1186,6 @@ function toggleNodeToken(nodeId, spiritIdOverride = null) {
 function toggleNodeAppropriation(nodeId, spiritIdOverride = null) {
   const node = state.nodes[nodeId];
   if (node.appropriatedBy) {
-    // Unlock to neutral
     node.appropriatedBy = null;
     saveState();
     renderTree();
@@ -1057,7 +1199,6 @@ function toggleNodeAppropriation(nodeId, spiritIdOverride = null) {
     return;
   }
   node.appropriatedBy = spiritId;
-  // If another spirit was occupying this previously neutral node, remove that foreign token
   if (node.occupiedBy && node.occupiedBy !== spiritId) {
     node.occupiedBy = null;
   }
@@ -1082,7 +1223,7 @@ function openNodeMenu(event, nodeId) {
   const owner = node.appropriatedBy ? getSpirit(node.appropriatedBy) : null;
   const occupant = node.occupiedBy ? getSpirit(node.occupiedBy) : null;
 
-  let html = `<div class="node-menu-head">${esc(sep.name)} — ${esc(sep.virtue)}</div>`;
+  let html = `<div class="node-menu-head">${esc(sep.name)} — ${esc(sep.virtue)} · <small style="color:var(--muted)">${esc(sep.defect)}</small></div>`;
   if (active) {
     const canOccupy = !node.appropriatedBy || node.appropriatedBy === active.id;
     const isOccupiedByActive = node.occupiedBy === active.id;
@@ -1092,7 +1233,7 @@ function openNodeMenu(event, nodeId) {
     </button>`;
     if (node.appropriatedBy !== active.id) {
       html += `<button type="button" onclick="state.nodes['${nodeId}'].appropriatedBy=null;toggleNodeAppropriation('${nodeId}','${active.id}');closeNodeMenu()">
-        <span>✦</span><span>S’approprier (${esc(active.name)})</span>
+        <span>💀</span><span>S’approprier (${esc(active.name)})</span>
       </button>`;
     }
   }
@@ -1121,7 +1262,7 @@ function closeNodeMenu() {
   document.getElementById("nodeMenu").classList.add("hidden");
 }
 document.addEventListener("click", (e) => {
-  if (!e.target.closest("#nodeMenu") && !e.target.closest(".sephirah-node")) {
+  if (!e.target.closest("#nodeMenu") && !e.target.closest(".sephirah-node") && !e.target.closest(".defect-node")) {
     closeNodeMenu();
   }
 });
@@ -1136,7 +1277,7 @@ function renderAttributes() {
         <span class="attr-name">${esc(attr.label)}</span>
         <div class="attr-pills">
           ${[1, 2, 3].map(n => `
-            <button type="button" class="attr-pill ${val === n ? "active" : ""}" onclick="setAttribute('${attr.id}', ${n})">+${n}</button>
+            <button type="button" class="attr-pill ${val === n ? "active" : ""}" onclick="setBodyAttribute('${attr.id}', ${n})">+${n}</button>
           `).join("")}
         </div>
       </div>
@@ -1144,10 +1285,29 @@ function renderAttributes() {
   }).join("");
 }
 
-function setAttribute(id, val) {
+function setBodyAttribute(id, val) {
   state.body.attributes[id] = val;
   saveState();
   renderAttributes();
+}
+
+function calcMalusTotal() {
+  let zonesWithGrave = 0;
+  HEALTH_ZONES.forEach(z => {
+    const checks = state.body.health[z.id]?.checks || [];
+    if (checks.slice(z.before).some(Boolean)) {
+      zonesWithGrave++;
+    }
+  });
+  return zonesWithGrave > 0 ? -zonesWithGrave : 0;
+}
+
+function renderMalusTotal() {
+  const el = document.getElementById("malusTotalDisplay");
+  if (!el) return;
+  const malus = calcMalusTotal();
+  el.textContent = String(malus);
+  el.classList.toggle("negative", malus < 0);
 }
 
 function renderHealth() {
@@ -1181,11 +1341,19 @@ function renderHealth() {
       </div>
     `;
   }).join("");
+  renderMalusTotal();
 }
 
 function toggleWound(zoneId, idx) {
   const z = state.body.health[zoneId];
-  z.checks[idx] = !z.checks[idx];
+  const wasChecked = !!z.checks[idx];
+  if (!wasChecked) {
+    // Cocher la case ET toutes les précédentes
+    for (let k = 0; k <= idx; k++) z.checks[k] = true;
+  } else {
+    // Décocher la case ET toutes les suivantes
+    for (let k = idx; k < z.checks.length; k++) z.checks[k] = false;
+  }
   saveState();
   renderHealth();
 }
@@ -1196,7 +1364,6 @@ function updateZoneProtection(zoneId, value) {
 }
 
 function renderBodyFields() {
-  document.getElementById("malusTotalInput").value = state.body.malusTotal || "";
   document.getElementById("fieldDescription").value = state.body.description || "";
   document.getElementById("fieldEquipment").value = state.body.equipment || "";
   document.getElementById("fieldWeapons").value = state.body.weapons || "";
