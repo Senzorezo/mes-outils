@@ -806,7 +806,7 @@ button{cursor:pointer}
       <div class="card">
         <h2 class="card-title">
           <span>Attributs</span>
-          <small style="color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0">Valeur de +1 à +3</small>
+          <small style="color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0">Valeur de 0 à +3</small>
         </h2>
         <div class="attrs-grid" id="attributesGrid"></div>
       </div>
@@ -1336,13 +1336,13 @@ document.addEventListener("click", (e) => {
 function renderAttributes() {
   const grid = document.getElementById("attributesGrid");
   grid.innerHTML = ATTRIBUTES.map(attr => {
-    const val = Number(state.body.attributes[attr.id] || 1);
+    const val = Number(state.body.attributes[attr.id] ?? 1);
     return `
       <div class="attr-row">
         <span class="attr-name">${esc(attr.label)}</span>
         <div class="attr-pills">
-          ${[1, 2, 3].map(n => `
-            <button type="button" class="attr-pill ${val === n ? "active" : ""}" onclick="setBodyAttribute('${attr.id}', ${n})">+${n}</button>
+          ${[0, 1, 2, 3].map(n => `
+            <button type="button" class="attr-pill ${val === n ? "active" : ""}" onclick="setBodyAttribute('${attr.id}', ${n})">${n === 0 ? "0" : `+${n}`}</button>
           `).join("")}
         </div>
       </div>
