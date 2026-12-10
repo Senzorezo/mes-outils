@@ -1074,7 +1074,7 @@ function createDefaultState() {
     nodes[s.id] = { occupiedBy: null, appropriatedBy: null };
   });
   const attributes = {};
-  ATTRIBUTES.forEach(a => { attributes[a.id] = 1; });
+  ATTRIBUTES.forEach(a => { attributes[a.id] = 0; });
   const health = {};
   HEALTH_ZONES.forEach(z => {
     health[z.id] = {
@@ -1481,7 +1481,7 @@ document.addEventListener("click", (e) => {
 function renderAttributes() {
   const grid = document.getElementById("attributesGrid");
   grid.innerHTML = ATTRIBUTES.map(attr => {
-    const val = Number(state.body.attributes[attr.id] ?? 1);
+    const val = Number(state.body.attributes[attr.id] ?? 0);
     return `
       <div class="attr-row">
         <span class="attr-name">${esc(attr.label)}</span>
