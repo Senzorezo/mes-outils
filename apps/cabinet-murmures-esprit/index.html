@@ -224,6 +224,7 @@ label.field-label{display:block;font-size:11.5px;font-weight:700;color:var(--ink
       <span style="font-size:20px">🕯️</span>
       <div>
         <div class="brand-title" id="headerTitle">Cabinet des Murmures — Esprit</div>
+        <input id="headerNameInput" type="text" class="hidden" placeholder="Nom de l'Esprit..." style="background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 6px;font-weight:900;font-size:15px;color:var(--gold);width:auto;min-width:180px" oninput="spirit.name=this.value;saveSpirit()" onfocus="this.style.borderColor='var(--gold)';this.style.background='var(--panel)'" onblur="this.style.borderColor='transparent';this.style.background='transparent'">
         <div class="brand-sub" id="headerSub">Création &amp; Suivi d'Esprit</div>
       </div>
     </div>
@@ -272,26 +273,6 @@ label.field-label{display:block;font-size:11.5px;font-weight:700;color:var(--ink
 
   <!-- 3. FICHE D'ESPRIT (EN JEU) -->
   <section id="screen-sheet" class="screen">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h2 id="sheetName">Esprit</h2>
-          <small class="card-sub" id="sheetSubtitle">Profil · Époque</small>
-        </div>
-        <span class="badge gold" id="sheetRoleBadge">Esprit Hantant</span>
-      </div>
-      <div class="grid-two">
-        <div>
-          <label class="field-label">Nom de l'Esprit</label>
-          <input id="sheetNameInput" type="text" placeholder="Nom de l'Esprit..." oninput="updateLiveField('name', this.value);updateSheetHeaderLive()">
-        </div>
-        <div>
-          <label class="field-label">Dates / Époque</label>
-          <input id="sheetDatesInput" type="text" placeholder="Ex. : 1853–1878" oninput="updateLiveField('dates', this.value);updateSheetHeaderLive()">
-        </div>
-      </div>
-    </div>
-
     <!-- Périsprit & Routine -->
     <div class="card">
       <div class="card-header">
@@ -560,13 +541,23 @@ function showScreen(id) {
 
 function updateHeader() {
   const titleEl = document.getElementById("headerTitle");
+  const nameInput = document.getElementById("headerNameInput");
   const subEl = document.getElementById("headerSub");
   if (spirit.isCreated) {
-    titleEl.textContent = spirit.name || "Esprit sans nom";
-    subEl.textContent = `${spirit.isMediumSpirit ? "Esprit du Médium" : "Esprit Hantant"}${spirit.dates ? " · " + spirit.dates : ""}`;
+    titleEl.classList.add("hidden");
+    nameInput.classList.remove("hidden");
+    if (document.activeElement !== nameInput) nameInput.value = spirit.name || "Esprit sans nom";
+    let profName = "Profil personnalisé";
+    for (const t of DATA.themes) {
+      const f = t.profiles.find(p => p.id === spirit.profileId);
+      if (f) { profName = f.name; break; }
+    }
+    subEl.textContent = `${spirit.isMediumSpirit ? "Esprit du Médium" : "Esprit Hantant"} · ${profName}`;
     document.getElementById("hdrPerisprit").textContent = `${spirit.perisprit} / 9`;
     document.getElementById("hdrXp").textContent = String(spirit.xp?.available || 0);
   } else {
+    titleEl.classList.remove("hidden");
+    nameInput.classList.add("hidden");
     titleEl.textContent = "Cabinet des Murmures — Esprit";
     subEl.textContent = "Création & Suivi d'Esprit";
   }
@@ -802,13 +793,9 @@ function renderWizStepProfileAcquis(c) {
         </label>
       </div>
       <div class="grid-two">
-        <div>
+        <div style="grid-column:1 / -1">
           <label class="field-label">Nom de l'Esprit</label>
           <input type="text" value="${esc(spirit.name)}" placeholder="Ex. : Marguerite Lenoir" oninput="spirit.name=this.value;saveSpirit()">
-        </div>
-        <div>
-          <label class="field-label">Dates / Époque</label>
-          <input type="text" value="${esc(spirit.dates)}" placeholder="Ex. : 1853–1878" oninput="spirit.dates=this.value;saveSpirit()">
         </div>
         <div style="grid-column:1 / -1">
           <label class="field-label">Concept &amp; Passé (modifiable)</label>
@@ -1168,22 +1155,8 @@ function finalizeSpirit() {
 }
 
 // ---------------- FICHE EN JEU ----------------
-function updateSheetHeaderLive() {
-  document.getElementById("sheetName").textContent = spirit.name || "Esprit sans nom";
-  let profName = "Profil personnalisé";
-  for (const t of DATA.themes) {
-    const f = t.profiles.find(p => p.id === spirit.profileId);
-    if (f) { profName = f.name; break; }
-  }
-  document.getElementById("sheetSubtitle").textContent = `${profName}${spirit.dates ? " · " + spirit.dates : ""}`;
-  updateHeader();
-}
-
 function renderSheetView() {
-  updateSheetHeaderLive();
-  document.getElementById("sheetRoleBadge").textContent = spirit.isMediumSpirit ? "Esprit du Médium" : "Esprit Hantant";
-  document.getElementById("sheetNameInput").value = spirit.name || "";
-  document.getElementById("sheetDatesInput").value = spirit.dates || "";
+  updateHeader();
   document.getElementById("sheetConceptInput").value = spirit.concept || "";
   document.getElementById("sheetDeathLabel").textContent = spirit.isMediumSpirit ? "Tragédie personnelle" : "Circonstances de la mort";
   document.getElementById("sheetDeathInput").value = spirit.death || "";
