@@ -200,7 +200,7 @@ label.field-label{display:block;font-size:11.5px;font-weight:700;color:var(--ink
   border-top:1px solid var(--line);padding:6px 10px;
 }
 .bottom-nav-inner{
-  max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+  max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
 }
 .nav-tab-btn{
   border:1px solid transparent;background:transparent;color:var(--ink-muted);
@@ -320,28 +320,6 @@ label.field-label{display:block;font-size:11.5px;font-weight:700;color:var(--ink
         </div>
       </div>
     </div>
-
-    <!-- Notes, Concept, Mort & Blocs libres répétables -->
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h3>Notes &amp; Histoire</h3>
-          <small class="card-sub">Concept, circonstances de la mort et blocs de notes multi-lignes libres</small>
-        </div>
-        <button type="button" class="btn gold sm" onclick="addNoteBlock()">+ Ajouter un bloc de notes</button>
-      </div>
-      <div class="grid-two" style="margin-bottom:12px">
-        <div>
-          <label class="field-label">Concept &amp; Passé</label>
-          <textarea id="sheetConceptInput" style="min-height:96px" placeholder="Passé de l'Esprit..." oninput="updateLiveField('concept', this.value)"></textarea>
-        </div>
-        <div>
-          <label class="field-label" id="sheetDeathLabel">Circonstances de la mort</label>
-          <textarea id="sheetDeathInput" style="min-height:96px" placeholder="Mort ou tragédie personnelle..." oninput="updateLiveField('death', this.value)"></textarea>
-        </div>
-      </div>
-      <div id="sheetNotesBlocksList" style="display:flex;flex-direction:column;gap:10px"></div>
-    </div>
   </section>
 
   <!-- 4. POUVOIRS & CORRUPTIONS -->
@@ -371,7 +349,31 @@ label.field-label{display:block;font-size:11.5px;font-weight:700;color:var(--ink
     </div>
   </section>
 
-  <!-- 5. EXPÉRIENCE (PX) -->
+  <!-- 5. NOTES & HISTOIRE -->
+  <section id="screen-notes" class="screen">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>Notes &amp; Histoire</h3>
+          <small class="card-sub">Concept, circonstances de la mort et blocs de notes multi-lignes libres</small>
+        </div>
+        <button type="button" class="btn gold sm" onclick="addNoteBlock()">+ Ajouter un bloc de notes</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:12px">
+        <div>
+          <label class="field-label">Concept &amp; Passé</label>
+          <textarea id="sheetConceptInput" style="min-height:96px" placeholder="Passé de l'Esprit..." oninput="updateLiveField('concept', this.value)"></textarea>
+        </div>
+        <div>
+          <label class="field-label" id="sheetDeathLabel">Circonstances de la mort</label>
+          <textarea id="sheetDeathInput" style="min-height:96px" placeholder="Mort ou tragédie personnelle..." oninput="updateLiveField('death', this.value)"></textarea>
+        </div>
+      </div>
+      <div id="sheetNotesBlocksList" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+  </section>
+
+  <!-- 6. EXPÉRIENCE (PX) -->
   <section id="screen-xp" class="screen">
     <div class="card">
       <div class="card-header">
@@ -426,6 +428,9 @@ label.field-label{display:block;font-size:11.5px;font-weight:700;color:var(--ink
     </button>
     <button class="nav-tab-btn" data-screen="screen-powers" type="button" onclick="showScreen('screen-powers')">
       <span>✦</span><span>Pouvoirs</span>
+    </button>
+    <button class="nav-tab-btn" data-screen="screen-notes" type="button" onclick="showScreen('screen-notes')">
+      <span>✎</span><span>Notes</span>
     </button>
     <button class="nav-tab-btn" data-screen="screen-xp" type="button" onclick="showScreen('screen-xp')">
       <span>✧</span><span>PX</span>
@@ -534,6 +539,7 @@ function showScreen(id) {
 
   if (id === "screen-sheet") renderSheetView();
   if (id === "screen-powers") renderPowersView();
+  if (id === "screen-notes") renderNotesView();
   if (id === "screen-xp") renderXpView();
   updateHeader();
 }
@@ -1145,8 +1151,6 @@ function finalizeSpirit() {
 // ---------------- FICHE EN JEU ----------------
 function renderSheetView() {
   updateHeader();
-  document.getElementById("sheetConceptInput").value = spirit.concept || "";
-  document.getElementById("sheetDeathInput").value = spirit.death || "";
 
   // Périsprit
   document.getElementById("sheetPerispritBadge").textContent = `${spirit.perisprit} / 9`;
@@ -1207,6 +1211,11 @@ function renderSheetView() {
   document.getElementById("sheetObjectsInput").value = spirit.objects || "";
   document.getElementById("sheetContactsInput").value = spirit.contacts || "";
   document.getElementById("sheetAdversariesInput").value = spirit.adversaries || "";
+}
+
+function renderNotesView() {
+  document.getElementById("sheetConceptInput").value = spirit.concept || "";
+  document.getElementById("sheetDeathInput").value = spirit.death || "";
   renderNoteBlocks();
 }
 
