@@ -546,12 +546,7 @@ function updateHeader() {
     titleEl.classList.add("hidden");
     nameInput.classList.remove("hidden");
     if (document.activeElement !== nameInput) nameInput.value = spirit.name || "Esprit sans nom";
-    let profName = "Profil personnalisé";
-    for (const t of DATA.themes) {
-      const f = t.profiles.find(p => p.id === spirit.profileId);
-      if (f) { profName = f.name; break; }
-    }
-    subEl.textContent = `Esprit · ${profName}`;
+    subEl.textContent = "Fiche d'Esprit";
     document.getElementById("hdrPerisprit").textContent = `${spirit.perisprit} / 9`;
     document.getElementById("hdrXp").textContent = String(spirit.xp?.available || 0);
   } else {
