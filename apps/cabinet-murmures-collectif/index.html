@@ -431,6 +431,65 @@ button{cursor:pointer}
   border-color:var(--gold);
   color:#fff6dc;
 }
+.acquis-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px;
+  padding:5px 7px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:8px;
+}
+.acquis-label-input{
+  flex:1;
+  min-width:0;
+  background:transparent;
+  border:0;
+  border-bottom:1px solid transparent;
+  padding:2px 4px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--text);
+}
+.acquis-label-input:focus{
+  outline:none;
+  border-bottom-color:var(--gold);
+}
+.acquis-del-btn{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font-size:14px;
+  font-weight:800;
+  line-height:1;
+  padding:2px 4px;
+  opacity:.7;
+}
+.acquis-del-btn:hover{opacity:1;color:#ff8f8f}
+.xp-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.xp-controls{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.xp-controls input{
+  width:92px;
+  background:var(--panel);
+  border:1px solid var(--line-bright);
+  border-radius:8px;
+  padding:5px 8px;
+  font-size:15px;
+  font-weight:800;
+  text-align:center;
+  color:var(--gold-bright);
+}
+.xp-controls input:focus{outline:none;border-color:var(--gold)}
 
 /* HEALTH / SANTE */
 .health-grid{
@@ -752,6 +811,15 @@ button{cursor:pointer}
         <div class="attrs-grid" id="attributesGrid"></div>
       </div>
 
+      <!-- ACQUIS COLLECTIFS -->
+      <div class="card">
+        <h2 class="card-title">
+          <span>Acquis Collectifs</span>
+          <button type="button" class="btn primary sm" onclick="addAcquis()">+ Ajouter</button>
+        </h2>
+        <div class="attrs-grid" id="acquisGrid"></div>
+      </div>
+
       <!-- SANTÉ -->
       <div class="card">
         <h2 class="card-title">
@@ -765,6 +833,21 @@ button{cursor:pointer}
             <small>-1 par zone ayant au moins une case cochée après ●</small>
           </div>
           <div id="malusTotalDisplay" class="malus-value">0</div>
+        </div>
+      </div>
+
+      <!-- EXPÉRIENCE COLLECTIVE -->
+      <div class="card">
+        <div class="xp-bar">
+          <div>
+            <h2 class="card-title" style="margin:0 0 2px;padding:0;border:0"><span>Expérience Collective</span></h2>
+            <small style="color:var(--muted);font-size:11px">Nombre entier modifiable</small>
+          </div>
+          <div class="xp-controls">
+            <button type="button" class="btn sm" onclick="adjustCollectiveXp(-1)">-1</button>
+            <input id="fieldCollectiveXp" type="number" step="1" value="0" oninput="updateCollectiveXp(this.value)">
+            <button type="button" class="btn sm" onclick="adjustCollectiveXp(1)">+1</button>
+          </div>
         </div>
       </div>
 
@@ -917,6 +1000,8 @@ function createDefaultState() {
     nodes,
     body: {
       attributes,
+      acquis: [],
+      collectiveXp: 0,
       health,
       description: "",
       equipment: "",
@@ -953,6 +1038,8 @@ function loadState() {
         ...def.body,
         ...(parsed.body || {}),
         attributes: { ...def.body.attributes, ...(parsed.body?.attributes || {}) },
+        acquis: Array.isArray(parsed.body?.acquis) ? parsed.body.acquis : [],
+        collectiveXp: Number.isFinite(Number(parsed.body?.collectiveXp)) ? Math.trunc(Number(parsed.body.collectiveXp)) : 0,
         health: { ...def.body.health, ...(parsed.body?.health || {}) }
       }
     };
@@ -1274,6 +1361,72 @@ function setBodyAttribute(id, val) {
   renderAttributes();
 }
 
+// ---------------- ACQUIS COLLECTIFS ----------------
+function renderAcquis() {
+  const grid = document.getElementById("acquisGrid");
+  const list = state.body.acquis || [];
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1 / -1;font-size:12px;color:var(--muted);padding:4px 2px;">Aucun acquis collectif renseigné. Cliquez sur « + Ajouter ».</div>`;
+    return;
+  }
+  grid.innerHTML = list.map((item, idx) => {
+    const val = Number(item.value || 1);
+    return `
+      <div class="acquis-row">
+        <input type="text" class="acquis-label-input" value="${esc(item.label || "")}" placeholder="Libellé..." oninput="updateAcquisLabel(${idx}, this.value)">
+        <div class="attr-pills">
+          ${[1, 2, 3].map(n => `
+            <button type="button" class="attr-pill ${val === n ? "active" : ""}" onclick="setAcquisValue(${idx}, ${n})">+${n}</button>
+          `).join("")}
+        </div>
+        <button type="button" class="acquis-del-btn" title="Supprimer cet acquis" onclick="removeAcquis(${idx})">×</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function addAcquis() {
+  if (!Array.isArray(state.body.acquis)) state.body.acquis = [];
+  state.body.acquis.push({ id: "acq_" + Date.now(), label: "", value: 1 });
+  saveState();
+  renderAcquis();
+  const inputs = document.querySelectorAll(".acquis-label-input");
+  if (inputs.length) inputs[inputs.length - 1].focus();
+}
+
+function updateAcquisLabel(idx, label) {
+  if (!state.body.acquis[idx]) return;
+  state.body.acquis[idx].label = label;
+  saveState();
+}
+
+function setAcquisValue(idx, val) {
+  if (!state.body.acquis[idx]) return;
+  state.body.acquis[idx].value = val;
+  saveState();
+  renderAcquis();
+}
+
+function removeAcquis(idx) {
+  state.body.acquis.splice(idx, 1);
+  saveState();
+  renderAcquis();
+}
+
+function updateCollectiveXp(val) {
+  const parsed = parseInt(val, 10);
+  state.body.collectiveXp = Number.isNaN(parsed) ? 0 : parsed;
+  saveState();
+}
+
+function adjustCollectiveXp(delta) {
+  const cur = parseInt(state.body.collectiveXp, 10) || 0;
+  state.body.collectiveXp = cur + delta;
+  saveState();
+  const el = document.getElementById("fieldCollectiveXp");
+  if (el) el.value = String(state.body.collectiveXp);
+}
+
 function calcMalusTotal() {
   let zonesWithGrave = 0;
   HEALTH_ZONES.forEach(z => {
@@ -1347,6 +1500,7 @@ function updateZoneProtection(zoneId, value) {
 }
 
 function renderBodyFields() {
+  document.getElementById("fieldCollectiveXp").value = String(parseInt(state.body.collectiveXp, 10) || 0);
   document.getElementById("fieldDescription").value = state.body.description || "";
   document.getElementById("fieldEquipment").value = state.body.equipment || "";
   document.getElementById("fieldWeapons").value = state.body.weapons || "";
@@ -1405,6 +1559,7 @@ function renderAll() {
   renderSpirits();
   renderTree();
   renderAttributes();
+  renderAcquis();
   renderHealth();
   renderBodyFields();
 }
