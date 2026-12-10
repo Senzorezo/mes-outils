@@ -1757,10 +1757,6 @@ function openCreateModal() {
         <label for="cdmCreateName" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px">Nom de la table</label>
         <input id="cdmCreateName" type="text" placeholder="Ex. : Campagne Paris 1890" style="width:100%;background:var(--panel);border:1px solid var(--line-bright);border-radius:8px;padding:8px 10px">
       </div>
-      <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)">
-        <input id="cdmCreateKeepLocal" type="checkbox" style="width:auto">
-        <span>Importer les données locales actuelles dans cette nouvelle table</span>
-      </label>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
         <button type="button" class="btn sm" onclick="closeRoomModal()">Annuler</button>
         <button type="button" class="btn primary sm" onclick="createSharedRoom()">Créer</button>
@@ -1827,8 +1823,8 @@ async function createSharedRoom() {
   try {
     await ensureAuth();
     const name = (document.getElementById("cdmCreateName")?.value || "").trim() || "Cabinet des Murmures";
-    const keepLocal = !!document.getElementById("cdmCreateKeepLocal")?.checked;
-    const initial = keepLocal ? sharedPayload() : (() => { const d = createDefaultState(); return { spirits: d.spirits, nodes: d.nodes, body: d.body }; })();
+    const def = createDefaultState();
+    const initial = { spirits: def.spirits, nodes: def.nodes, body: def.body };
     const { data, error } = await supabase.rpc("create_cdm_table", {
       p_name: name,
       p_initial_state: initial
