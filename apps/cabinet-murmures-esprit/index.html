@@ -280,17 +280,33 @@ label.field-label{display:block;font-size:11.5px;font-weight:700;color:var(--ink
         </div>
         <span class="badge gold" id="sheetRoleBadge">Esprit Hantant</span>
       </div>
-      <p id="sheetConcept" style="margin:0;font-size:13px;line-height:1.5;color:var(--ink-muted)"></p>
+      <div class="grid-two" style="margin-bottom:8px">
+        <div>
+          <label class="field-label">Nom de l'Esprit</label>
+          <input id="sheetNameInput" type="text" placeholder="Nom de l'Esprit..." oninput="updateLiveField('name', this.value);updateSheetHeaderLive()">
+        </div>
+        <div>
+          <label class="field-label">Dates / Époque</label>
+          <input id="sheetDatesInput" type="text" placeholder="Ex. : 1853–1878" oninput="updateLiveField('dates', this.value);updateSheetHeaderLive()">
+        </div>
+      </div>
+      <div class="grid-two">
+        <div>
+          <label class="field-label">Concept &amp; Passé</label>
+          <textarea id="sheetConceptInput" placeholder="Passé de l'Esprit..." oninput="updateLiveField('concept', this.value)"></textarea>
+        </div>
+        <div>
+          <label class="field-label" id="sheetDeathLabel">Circonstances de la mort</label>
+          <textarea id="sheetDeathInput" placeholder="Mort ou tragédie personnelle..." oninput="updateLiveField('death', this.value)"></textarea>
+        </div>
+      </div>
     </div>
 
     <!-- Périsprit & Routine -->
     <div class="card">
       <div class="card-header">
         <h3>Périsprit &amp; Routine</h3>
-        <div style="display:flex;gap:6px;align-items:center">
-          <span class="badge gold" id="sheetPerispritBadge">9 / 9</span>
-          <button class="btn sm gold" type="button" onclick="rollRoutinePerisprit()">🎲 Récupérer 1D (Routine)</button>
-        </div>
+        <span class="badge gold" id="sheetPerispritBadge">9 / 9</span>
       </div>
       <div class="perisprit-track" id="sheetPerispritTrack" style="margin-bottom:10px"></div>
       <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12.5px">
@@ -368,7 +384,7 @@ label.field-label{display:block;font-size:11.5px;font-weight:700;color:var(--ink
       <div class="card-header">
         <div>
           <h3>Expérience (PX)</h3>
-          <small class="card-sub">Modèle Vampire : saisissez un gain ou une dépense avec un motif</small>
+          <small class="card-sub">Saisissez un gain ou une dépense de PX avec un motif</small>
         </div>
         <span class="badge gold" style="font-size:14px" id="xpAvailableBadge">0 PX disponibles</span>
       </div>
@@ -1139,7 +1155,7 @@ function finalizeSpirit() {
 }
 
 // ---------------- FICHE EN JEU ----------------
-function renderSheetView() {
+function updateSheetHeaderLive() {
   document.getElementById("sheetName").textContent = spirit.name || "Esprit sans nom";
   let profName = "Profil personnalisé";
   for (const t of DATA.themes) {
@@ -1147,8 +1163,17 @@ function renderSheetView() {
     if (f) { profName = f.name; break; }
   }
   document.getElementById("sheetSubtitle").textContent = `${profName}${spirit.dates ? " · " + spirit.dates : ""}`;
+  updateHeader();
+}
+
+function renderSheetView() {
+  updateSheetHeaderLive();
   document.getElementById("sheetRoleBadge").textContent = spirit.isMediumSpirit ? "Esprit du Médium" : "Esprit Hantant";
-  document.getElementById("sheetConcept").textContent = spirit.concept + (spirit.death ? ` — ${spirit.death}` : "");
+  document.getElementById("sheetNameInput").value = spirit.name || "";
+  document.getElementById("sheetDatesInput").value = spirit.dates || "";
+  document.getElementById("sheetConceptInput").value = spirit.concept || "";
+  document.getElementById("sheetDeathLabel").textContent = spirit.isMediumSpirit ? "Tragédie personnelle" : "Circonstances de la mort";
+  document.getElementById("sheetDeathInput").value = spirit.death || "";
 
   // Périsprit
   document.getElementById("sheetPerispritBadge").textContent = `${spirit.perisprit} / 9`;
@@ -1220,12 +1245,6 @@ function setPerisprit(val) {
 
 function adjustPerisprit(delta) {
   setPerisprit(spirit.perisprit + delta);
-}
-
-function rollRoutinePerisprit() {
-  const gain = Math.floor(Math.random() * 6) + 1;
-  setPerisprit(spirit.perisprit + gain);
-  alert(`Routine accomplie ! Récupération de 1D = +${gain} point(s) de Périsprit (total : ${spirit.perisprit} / 9).`);
 }
 
 function adjustDefectInGame(qId, delta) {
@@ -1361,6 +1380,32 @@ function renderXpView() {
         <button class="btn gold sm" type="button" ${canBuy(4) ? "" : "disabled"} onclick="buyReduceDefect()">4 PX</button>
       </div>
     </div>
+
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+      <strong style="display:block;margin-bottom:6px">Modifier une Routine — 8 PX</strong>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <select id="xpNewRoutineAspect">
+          ${DATA.aspects.map(a => `<option value="${a.id}" ${spirit.routineAspect === a.id ? "selected" : ""}>${esc(a.name)} (${esc(a.label)})</option>`).join("")}
+        </select>
+        <div style="display:flex;gap:6px">
+          <input id="xpNewRoutineText" type="text" placeholder="Nouvelle routine...">
+          <button class="btn gold sm" type="button" ${canBuy(8) ? "" : "disabled"} onclick="buyModifyRoutine()">8 PX</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+      <strong style="display:block;margin-bottom:6px">Remplacer un Objet du Cabinet — 4 PX</strong>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <select id="xpOldObjectSel">
+          ${((spirit.objectsList && spirit.objectsList.filter(Boolean).length) ? spirit.objectsList.filter(Boolean) : [spirit.objects || "Objet actuel"]).map((o, i) => `<option value="${i}">${esc(o)}</option>`).join("")}
+        </select>
+        <div style="display:flex;gap:6px">
+          <input id="xpNewObjectText" type="text" placeholder="Nouvel objet du Cabinet...">
+          <button class="btn gold sm" type="button" ${canBuy(4) ? "" : "disabled"} onclick="buyReplaceObject()">4 PX</button>
+        </div>
+      </div>
+    </div>
   `;
 
   const ledger = spirit.xp?.ledger || [];
@@ -1423,6 +1468,34 @@ function buyReduceDefect() {
   spirit.defects[qId] -= 1;
   const q = DATA.qualities.find(x => x.id === qId);
   recordXp(-4, `Suppression défaut : ${q.defect} (${spirit.defects[qId]})`);
+}
+
+function buyModifyRoutine() {
+  const asp = document.getElementById("xpNewRoutineAspect").value;
+  const text = document.getElementById("xpNewRoutineText").value.trim();
+  if (!text || spirit.xp.available < 8) return;
+  spirit.routineAspect = asp;
+  spirit.routineText = text;
+  recordXp(-8, `Routine modifiée (${asp}) : ${text}`);
+}
+
+function buyReplaceObject() {
+  const idx = Number(document.getElementById("xpOldObjectSel").value);
+  const newObj = document.getElementById("xpNewObjectText").value.trim();
+  if (!newObj || spirit.xp.available < 4) return;
+  if (!Array.isArray(spirit.objectsList) || !spirit.objectsList.filter(Boolean).length) {
+    spirit.objectsList = (spirit.objects || "").split(",").map(s => s.trim()).filter(Boolean);
+  }
+  const cleanList = spirit.objectsList.filter(Boolean);
+  const oldObj = cleanList[idx] || "Objet précédent";
+  if (idx >= 0 && idx < cleanList.length) {
+    cleanList[idx] = newObj;
+  } else {
+    cleanList.push(newObj);
+  }
+  spirit.objectsList = cleanList;
+  spirit.objects = cleanList.join(", ");
+  recordXp(-4, `Objet remplacé : ${oldObj} → ${newObj}`);
 }
 
 // ---------------- EXPORT / IMPORT ----------------
