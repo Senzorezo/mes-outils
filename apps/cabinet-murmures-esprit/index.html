@@ -452,9 +452,9 @@ function makeEmptySpirit() {
     routineAspect: "neshama",
     routineText: DATA.routines.neshama[0],
     acquis: [
-      { name: "Occupation principale", desc: "", value: 2, isMilieu: false },
-      { name: "Milieu social", desc: "", value: 2, isMilieu: true },
-      { name: "Loisir / Secondaire", desc: "", value: 2, isMilieu: false }
+      { name: "Occupation principale", desc: "", value: 1, isMilieu: false },
+      { name: "Milieu social", desc: "", value: 1, isMilieu: true },
+      { name: "Loisir / Secondaire", desc: "", value: 1, isMilieu: false }
     ],
     objectsList: ["", ""],
     objects: "",
@@ -775,7 +775,7 @@ function renderWizStepProfileAcquis(c) {
 
     <div class="card">
       <div class="card-header">
-        <div><h3>Les 3 Acquis de départ (+1 à +3)</h3><small class="card-sub">6 points à répartir (+1 Débutant, +2 Qualifié, +3 Expert).</small></div>
+        <div><h3>Les 3 Acquis de départ (+1 à +3)</h3><small class="card-sub">Chaque acquis débute à +1. Répartissez 6 points au total (3 points supplémentaires, max +3 par acquis).</small></div>
         <span class="badge ${acqSum === 6 ? "good" : "gold"}">Répartis : ${acqSum} / 6</span>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px">
@@ -835,9 +835,9 @@ function applyProfile(profileId) {
     spirit.objectsList = ["", ""];
     spirit.objects = "";
     spirit.acquis = [
-      { name: "Occupation principale", desc: "", value: 2, isMilieu: false },
-      { name: "Milieu social", desc: "", value: 2, isMilieu: true },
-      { name: "Loisir / Secondaire", desc: "", value: 2, isMilieu: false }
+      { name: "Occupation principale", desc: "", value: 1, isMilieu: false },
+      { name: "Milieu social", desc: "", value: 1, isMilieu: true },
+      { name: "Loisir / Secondaire", desc: "", value: 1, isMilieu: false }
     ];
     saveSpirit();
     renderWizard();
@@ -859,7 +859,7 @@ function applyProfile(profileId) {
       const baseAcq = prof.acquis.map(a => ({
         name: a.name,
         desc: a.desc,
-        value: 2,
+        value: 1,
         isMilieu: a.name.toUpperCase().includes("MILIEU")
       }));
       if (prof.choiceAcquis && prof.choiceAcquis.length) {
@@ -867,12 +867,12 @@ function applyProfile(profileId) {
         baseAcq.push({
           name: ch.name,
           desc: ch.desc,
-          value: 2,
+          value: 1,
           isMilieu: ch.name.toUpperCase().includes("MILIEU"),
           choices: prof.choiceAcquis
         });
       }
-      while (baseAcq.length < 3) baseAcq.push({ name: "Acquis libre", desc: "", value: 2, isMilieu: false });
+      while (baseAcq.length < 3) baseAcq.push({ name: "Acquis libre", desc: "", value: 1, isMilieu: false });
       spirit.acquis = baseAcq.slice(0, 3);
       saveSpirit();
       renderWizard();
@@ -983,24 +983,58 @@ function pickRoutineSuggestion(aspectId, text) {
 
 // ÉTAPE 5 : RÉPARTITION DES POUVOIRS + CATALOGUE SYNTHÉTIQUE POUR INFO
 function renderWizStepPowerDist(c) {
-  const distOptions = ["3,2,1", "3,1,2", "2,3,1", "2,1,3", "1,3,2", "1,2,3"];
+  const presets = [
+    { dist: "3,2,1", title: "Classique équilibré",     note: "Privilégie les pouvoirs peu coûteux (1 Périsprit) tout en gardant 1 pouvoir majeur." },
+    { dist: "3,1,2", title: "Extrêmes (Niv. 1 & 3)",   note: "Beaucoup de petits pouvoirs utilitaires et 2 pouvoirs majeurs très puissants." },
+    { dist: "2,3,1", title: "Polyvalent intermédiaire",note: "Axé sur les pouvoirs tactiques de Niveau 2 (2 Périsprit)." },
+    { dist: "1,3,2", title: "Puissance soutenue",      note: "Peu de pouvoirs mineurs, forte présence en Niveaux 2 et 3." },
+    { dist: "2,1,3", title: "Prodige surnaturel",      note: "3 pouvoirs majeurs dévastateurs (coût élevé en Périsprit)." },
+    { dist: "1,2,3", title: "Maître de l’au-delà",     note: "Orientation maximale vers les pouvoirs de haut niveau (coût élevé en Périsprit)." }
+  ];
   const curDist = spirit.powerDist.join(",");
+  const [n1, n2, n3] = spirit.powerDist;
 
   c.innerHTML = `
     <div class="card">
       <div class="card-header">
         <div>
-          <h3>Répartition des Pouvoirs par niveau</h3>
-          <small class="card-sub">Les 6 pouvoirs seront tirés au début de chaque partie (onglet Pouvoirs). Choisissez ici combien vous en avez par niveau (3, 2 et 1).</small>
+          <h3>Choisir la répartition de vos 6 Pouvoirs</h3>
+          <small class="card-sub">
+            À la création, vous choisissez uniquement <strong>combien de pouvoirs</strong> vous aurez par niveau (obligatoirement <strong>3</strong> dans un niveau, <strong>2</strong> dans un autre, et <strong>1</strong> dans le dernier).<br>
+            Les pouvoirs précis seront tirés au sort (1D6) au début de chaque partie dans l’onglet <strong>Pouvoirs</strong> de votre fiche.
+          </small>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
-        ${distOptions.map(d => {
-          const p = d.split(",");
+
+      <!-- Résumé visuel du choix actuel -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
+        ${[
+          { lvl: 1, count: n1, cost: "1 Périsprit", label: "Mineurs" },
+          { lvl: 2, count: n2, cost: "2 Périsprit", label: "Intermédiaires" },
+          { lvl: 3, count: n3, cost: "3 Périsprit", label: "Majeurs" }
+        ].map(item => `
+          <div style="background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:12px;text-align:center">
+            <div style="font-size:11px;text-transform:uppercase;color:var(--ink-muted);font-weight:700">Niveau ${item.lvl} · ${item.label}</div>
+            <div style="font-size:24px;font-weight:900;color:var(--gold-bright);margin:4px 0">${item.count} pouvoir${item.count > 1 ? "s" : ""}</div>
+            <div style="font-size:14px;letter-spacing:4px;color:var(--gold)">${"✦".repeat(item.count)}</div>
+            <small style="display:block;margin-top:4px;font-size:11px;color:var(--ink-dim)">Coût typique : ${item.cost}</small>
+          </div>
+        `).join("")}
+      </div>
+
+      <label class="field-label">Sélectionnez l’une des 6 répartitions autorisées :</label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px">
+        ${presets.map(pr => {
+          const [a, b, d] = pr.dist.split(",");
+          const active = curDist === pr.dist;
           return `
-            <button type="button" class="profile-card ${curDist === d ? "selected" : ""}" onclick="setPowerDist('${d}')">
-              <strong>Niv 1 : ${p[0]} · Niv 2 : ${p[1]} · Niv 3 : ${p[2]}</strong>
-              <small>${p[0]} pouvoir(s) de niveau 1, ${p[1]} de niveau 2, ${p[2]} de niveau 3</small>
+            <button type="button" class="profile-card ${active ? "selected" : ""}" onclick="setPowerDist('${pr.dist}')">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
+                <strong>${esc(pr.title)}</strong>
+                <span class="badge ${active ? "gold" : ""}">${a} / ${b} / ${d}</span>
+              </div>
+              <small style="margin:0 0 4px;color:var(--gold)">Niv. 1 : <strong>${a}</strong> · Niv. 2 : <strong>${b}</strong> · Niv. 3 : <strong>${d}</strong></small>
+              <small>${esc(pr.note)}</small>
             </button>
           `;
         }).join("")}
@@ -1010,8 +1044,8 @@ function renderWizStepPowerDist(c) {
     <div class="card">
       <div class="card-header">
         <div>
-          <h3>Aperçu des Pouvoirs &amp; Coûts en Périsprit (pour information)</h3>
-          <small class="card-sub">Liste synthétique des 36 pouvoirs pour vous aider à choisir votre répartition.</small>
+          <h3>Catalogue des Pouvoirs (pour information)</h3>
+          <small class="card-sub">Consultez les 36 pouvoirs et leur coût en Périsprit pour guider votre répartition.</small>
         </div>
       </div>
       ${["1", "2", "3"].map(lvl => `
