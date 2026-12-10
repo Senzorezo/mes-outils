@@ -729,12 +729,8 @@ button{cursor:pointer}
   <main class="workspace">
     <!-- GAUCHE : ARBRE DE VIE -->
     <section class="tree-pane" aria-label="Arbre de Vie">
-      <div class="tree-controls">
-        <div class="mode-switch" role="tablist" aria-label="Mode d'interaction">
-          <button type="button" class="mode-btn active" id="modeTokenBtn" onclick="setInteractionMode('token')">● Poser / Retirer jeton</button>
-          <button type="button" class="mode-btn" id="modeOwnBtn" onclick="setInteractionMode('own')">✦ S’approprier / Déverrouiller</button>
-        </div>
-        <span class="tree-hint">Clic droit sur un nœud : menu rapide</span>
+      <div class="tree-controls" style="justify-content:center">
+        <span class="tree-hint">Clic sur un nœud : poser / retirer jeton · Clic sur un petit cercle (ou clic droit) : s’approprier / déverrouiller</span>
       </div>
 
       <div class="tree-stage">
@@ -918,7 +914,6 @@ function createDefaultState() {
       { id: "sp_3", name: "Esprit 3", trigram: "ES3", color: "#3e78c8" }
     ],
     activeSpiritId: "sp_1",
-    interactionMode: "token",
     nodes,
     body: {
       attributes,
@@ -1096,13 +1091,6 @@ function deleteEditingSpirit() {
 }
 
 // ---------------- TREE OF LIFE ----------------
-function setInteractionMode(mode) {
-  state.interactionMode = mode === "own" ? "own" : "token";
-  saveState();
-  document.getElementById("modeTokenBtn").classList.toggle("active", state.interactionMode === "token");
-  document.getElementById("modeOwnBtn").classList.toggle("active", state.interactionMode === "own");
-}
-
 function renderTree() {
   const layer = document.getElementById("treeNodesLayer");
   layer.innerHTML = SEPHIROT.map(sep => {
@@ -1144,11 +1132,7 @@ function renderTree() {
 
 function handleNodeClick(nodeId) {
   closeNodeMenu();
-  if (state.interactionMode === "own") {
-    toggleNodeAppropriation(nodeId);
-  } else {
-    toggleNodeToken(nodeId);
-  }
+  toggleNodeToken(nodeId);
 }
 
 function handleDefectClick(nodeId) {
@@ -1419,7 +1403,6 @@ function resetAll() {
 
 function renderAll() {
   renderSpirits();
-  setInteractionMode(state.interactionMode);
   renderTree();
   renderAttributes();
   renderHealth();
