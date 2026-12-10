@@ -448,7 +448,7 @@ function makeEmptySpirit() {
     death: "",
     qualities,
     defects,
-    aspects: { neshama: 2, rouah: 2, nefesh: 2 },
+    aspects: { neshama: 1, rouah: 1, nefesh: 1 },
     routineAspect: "neshama",
     routineText: DATA.routines.neshama[0],
     acquis: [
@@ -456,6 +456,7 @@ function makeEmptySpirit() {
       { name: "Milieu social", desc: "", value: 2, isMilieu: true },
       { name: "Loisir / Secondaire", desc: "", value: 2, isMilieu: false }
     ],
+    objectsList: ["", ""],
     objects: "",
     contacts: "",
     adversaries: "",
@@ -549,11 +550,11 @@ function qualityTotals() {
 
 function renderWizard() {
   const steps = [
-    { n: 1, label: "1. Profil & Concept" },
-    { n: 2, label: "2. Qualités & Défauts" },
-    { n: 3, label: "3. Aspects & Routine" },
-    { n: 4, label: "4. Acquis & Objets" },
-    { n: 5, label: "5. Pouvoirs" }
+    { n: 1, label: "1. Qualités & Défauts" },
+    { n: 2, label: "2. Aspects" },
+    { n: 3, label: "3. Profil, Acquis & Objets" },
+    { n: 4, label: "4. Routine" },
+    { n: 5, label: "5. Répartition Pouvoirs" }
   ];
   document.getElementById("wizardStepsBar").innerHTML = steps.map(s => `
     <button type="button" class="wiz-step-btn ${wizardStep === s.n ? "active" : s.n < wizardStep ? "done" : ""}" onclick="goToWizardStep(${s.n})">${s.label}</button>
@@ -562,25 +563,26 @@ function renderWizard() {
   const q = qualityTotals();
   const aspSum = Object.values(spirit.aspects).reduce((a, b) => a + Number(b || 0), 0);
   const acqSum = spirit.acquis.reduce((a, b) => a + Number(b.value || 0), 0);
-  const powFilled = spirit.powers.filter(p => !!p.id).length;
+  const objCount = (spirit.objectsList || []).filter(x => x.trim()).length;
 
   document.getElementById("wizardBudgetBar").innerHTML = `
     <span class="badge ${q.qualitySpent === q.qualityBudget ? "good" : "gold"}">Qualités : ${q.qualitySpent} / ${q.qualityBudget}</span>
     <span class="badge ${q.totalDefects >= 3 ? "good" : "danger"}">Défauts : ${q.totalDefects} (min 3 · +${q.extraDefectBonus}D)</span>
     <span class="badge ${aspSum === 6 ? "good" : "gold"}">Aspects : ${aspSum} / 6</span>
     <span class="badge ${acqSum === 6 ? "good" : "gold"}">Acquis : ${acqSum} / 6</span>
-    <span class="badge ${powFilled === 6 ? "good" : "gold"}">Pouvoirs : ${powFilled} / 6</span>
+    <span class="badge ${objCount >= 2 && objCount <= 4 ? "good" : "gold"}">Objets : ${objCount} (2–4)</span>
+    <span class="badge good">Pouvoirs : ${spirit.powerDist.join(" / ")}</span>
   `;
 
   document.getElementById("wizPrevBtn").disabled = wizardStep === 1;
   document.getElementById("wizNextBtn").textContent = wizardStep === 5 ? "✓ Finaliser l'Esprit" : "Suivant →";
 
   const c = document.getElementById("wizardStepContent");
-  if (wizardStep === 1) renderWizStep1(c);
-  if (wizardStep === 2) renderWizStep2(c);
-  if (wizardStep === 3) renderWizStep3(c);
-  if (wizardStep === 4) renderWizStep4(c);
-  if (wizardStep === 5) renderWizStep5(c);
+  if (wizardStep === 1) renderWizStepQualities(c);
+  if (wizardStep === 2) renderWizStepAspects(c);
+  if (wizardStep === 3) renderWizStepProfileAcquis(c);
+  if (wizardStep === 4) renderWizStepRoutine(c);
+  if (wizardStep === 5) renderWizStepPowerDist(c);
 }
 
 function goToWizardStep(n) { wizardStep = n; renderWizard(); }
@@ -594,108 +596,8 @@ function nextWizardStep() {
   }
 }
 
-function renderWizStep1(c) {
-  const theme = DATA.themes.find(t => t.id === selectedThemeId) || DATA.themes[0];
-  c.innerHTML = `
-    <div class="card">
-      <div class="card-header">
-        <div><h3>Choix du Profil &amp; Thème</h3><small class="card-sub">Inspirez-vous d'un des 38 profils ou partez sur un profil personnalisé (tout reste modifiable)</small></div>
-        <button type="button" class="btn sm ${spirit.profileId === "custom" ? "gold" : ""}" onclick="applyProfile('custom')">✨ Profil personnalisé (Custom)</button>
-      </div>
-      <div class="theme-tabs">
-        ${DATA.themes.map(t => `
-          <button type="button" class="theme-tab ${t.id === selectedThemeId ? "active" : ""}" onclick="selectedThemeId='${t.id}';renderWizard()">${esc(t.name)}</button>
-        `).join("")}
-      </div>
-      <div class="profiles-grid">
-        ${theme.profiles.map(p => `
-          <button type="button" class="profile-card ${spirit.profileId === p.id ? "selected" : ""}" onclick="applyProfile('${p.id}')">
-            <strong>${esc(p.name)}</strong>
-            <small>${esc(p.acquis.map(a => a.name).join(" · "))}</small>
-          </button>
-        `).join("")}
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header"><h3>Identité &amp; Concept de l'Esprit</h3></div>
-      <div style="margin-bottom:10px">
-        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer">
-          <input type="checkbox" style="width:auto" ${spirit.isMediumSpirit ? "checked" : ""} onchange="spirit.isMediumSpirit=this.checked;saveSpirit()">
-          <span>Cet Esprit est l’Esprit du Médium (vivant, a subi une tragédie personnelle)</span>
-        </label>
-      </div>
-      <div class="grid-two">
-        <div>
-          <label class="field-label">Nom de l'Esprit</label>
-          <input type="text" value="${esc(spirit.name)}" placeholder="Ex. : Marguerite Lenoir" oninput="spirit.name=this.value;saveSpirit()">
-        </div>
-        <div>
-          <label class="field-label">Dates / Époque</label>
-          <input type="text" value="${esc(spirit.dates)}" placeholder="Ex. : 1853–1878" oninput="spirit.dates=this.value;saveSpirit()">
-        </div>
-        <div style="grid-column:1 / -1">
-          <label class="field-label">Concept &amp; Passé (modifiable)</label>
-          <textarea oninput="spirit.concept=this.value;saveSpirit()">${esc(spirit.concept)}</textarea>
-        </div>
-        <div style="grid-column:1 / -1">
-          <label class="field-label">${spirit.isMediumSpirit ? "Tragédie personnelle" : "Circonstances de la mort"}</label>
-          <textarea oninput="spirit.death=this.value;saveSpirit()">${esc(spirit.death)}</textarea>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function applyProfile(profileId) {
-  if (profileId === "custom") {
-    spirit.profileId = "custom";
-    spirit.concept = "";
-    spirit.death = "";
-    spirit.objects = "";
-    spirit.acquis = [
-      { name: "Occupation principale", desc: "", value: 2, isMilieu: false },
-      { name: "Milieu social", desc: "", value: 2, isMilieu: true },
-      { name: "Loisir / Secondaire", desc: "", value: 2, isMilieu: false }
-    ];
-    saveSpirit();
-    renderWizard();
-    return;
-  }
-  for (const t of DATA.themes) {
-    const prof = t.profiles.find(p => p.id === profileId);
-    if (prof) {
-      spirit.themeId = t.id;
-      spirit.profileId = prof.id;
-      spirit.concept = prof.description;
-      spirit.death = prof.death;
-      spirit.objects = prof.objects;
-      const baseAcq = prof.acquis.map((a, idx) => ({
-        name: a.name,
-        desc: a.desc,
-        value: 2,
-        isMilieu: a.name.toUpperCase().includes("MILIEU")
-      }));
-      if (prof.choiceAcquis && prof.choiceAcquis.length) {
-        const ch = prof.choiceAcquis[0];
-        baseAcq.push({
-          name: ch.name,
-          desc: ch.desc,
-          value: 2,
-          isMilieu: ch.name.toUpperCase().includes("MILIEU"),
-          choices: prof.choiceAcquis
-        });
-      }
-      while (baseAcq.length < 3) baseAcq.push({ name: "Acquis libre", desc: "", value: 2, isMilieu: false });
-      spirit.acquis = baseAcq.slice(0, 3);
-      saveSpirit();
-      renderWizard();
-      return;
-    }
-  }
-}
-
-function renderWizStep2(c) {
+// ÉTAPE 1 : QUALITÉS & DÉFAUTS
+function renderWizStepQualities(c) {
   const qTot = qualityTotals();
   c.innerHTML = `
     <div class="card">
@@ -756,7 +658,6 @@ function adjustWizDefect(id, delta) {
   const next = cur + delta;
   if (next < 0 || next >= spirit.qualities[id]) return;
   spirit.defects[id] = next;
-  // Si réduction de défaut fait baisser le budget en dessous des points dépensés, on empêche ou on informe
   const qTot = qualityTotals();
   if (delta < 0 && qTot.qualitySpent > qTot.qualityBudget) {
     spirit.defects[id] = cur;
@@ -767,20 +668,17 @@ function adjustWizDefect(id, delta) {
   renderWizard();
 }
 
-function renderWizStep3(c) {
+// ÉTAPE 2 : ASPECTS (DÉFAUT +1)
+function renderWizStepAspects(c) {
   const aspSum = Object.values(spirit.aspects).reduce((a, b) => a + Number(b || 0), 0);
-  const maxVal = Math.max(spirit.aspects.neshama, spirit.aspects.rouah, spirit.aspects.nefesh);
-  const tiedTop = DATA.aspects.filter(a => spirit.aspects[a.id] === maxVal);
-  if (!tiedTop.some(a => a.id === spirit.routineAspect)) {
-    spirit.routineAspect = tiedTop[0].id;
-  }
-  const suggestions = DATA.routines[spirit.routineAspect] || [];
-
   c.innerHTML = `
     <div class="card">
       <div class="card-header">
-        <div><h3>Aspects (+1 à +3)</h3><small class="card-sub">6 points à répartir entre les trois Aspects.</small></div>
-        <span class="badge gold">Répartis : ${aspSum} / 6</span>
+        <div>
+          <h3>Aspects (+1 à +3)</h3>
+          <small class="card-sub">Chaque Aspect débute à +1. Vous disposez de 6 points au total (soit 3 points supplémentaires à répartir).</small>
+        </div>
+        <span class="badge ${aspSum === 6 ? "good" : "gold"}">Total : ${aspSum} / 6</span>
       </div>
       <div class="aspects-grid">
         ${DATA.aspects.map(a => {
@@ -791,31 +689,15 @@ function renderWizStep3(c) {
                 <strong>${esc(a.name)} (${esc(a.label)})</strong>
                 <div style="display:flex;align-items:center;gap:6px">
                   <button type="button" class="btn-circle" onclick="adjustWizAspect('${a.id}',-1)" ${val <= 1 ? "disabled" : ""}>-</button>
-                  <strong style="color:var(--gold-bright);font-size:17px">+${val}</strong>
+                  <strong style="color:var(--gold-bright);font-size:18px">+${val}</strong>
                   <button type="button" class="btn-circle" onclick="adjustWizAspect('${a.id}',1)" ${val >= 3 || aspSum >= 6 ? "disabled" : ""}>+</button>
                 </div>
               </div>
-              <small style="font-size:11.5px;color:var(--ink-muted)">${esc(a.desc)}</small>
+              <small style="font-size:12px;color:var(--ink-muted);line-height:1.45">${esc(a.desc)}</small>
             </div>
           `;
         }).join("")}
       </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div><h3>Routine de récupération de Périsprit</h3><small class="card-sub">Basée sur votre Aspect le plus fort (récupère 1D de Périsprit en tant que Comédien)</small></div>
-        <select style="width:auto" onchange="spirit.routineAspect=this.value;spirit.routineText=DATA.routines[this.value][0];saveSpirit();renderWizard()">
-          ${tiedTop.map(a => `<option value="${a.id}" ${spirit.routineAspect === a.id ? "selected" : ""}>${esc(a.name)} (${esc(a.label)})</option>`).join("")}
-        </select>
-      </div>
-      <label class="field-label">Suggestions du Livre des Esprits (cliquez pour sélectionner)</label>
-      <select style="margin-bottom:10px" onchange="if(this.value){spirit.routineText=this.value;saveSpirit();renderWizard();}">
-        <option value="">— Choisir une suggestion officielle —</option>
-        ${suggestions.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}
-      </select>
-      <label class="field-label">Description de votre Routine (modifiable)</label>
-      <textarea oninput="spirit.routineText=this.value;saveSpirit()">${esc(spirit.routineText)}</textarea>
     </div>
   `;
 }
@@ -831,13 +713,70 @@ function adjustWizAspect(id, delta) {
   renderWizard();
 }
 
-function renderWizStep4(c) {
+// ÉTAPE 3 : PROFIL, IDENTITÉ, ACQUIS, CONTACTS, ADVERSAIRES & OBJETS (2-4)
+function renderWizStepProfileAcquis(c) {
+  const theme = DATA.themes.find(t => t.id === selectedThemeId) || DATA.themes[0];
   const acqSum = spirit.acquis.reduce((a, b) => a + Number(b.value || 0), 0);
+  const objs = spirit.objectsList || ["", ""];
+  let selectedProf = null;
+  for (const t of DATA.themes) {
+    const f = t.profiles.find(p => p.id === spirit.profileId);
+    if (f) { selectedProf = f; break; }
+  }
+
   c.innerHTML = `
     <div class="card">
       <div class="card-header">
-        <div><h3>Les 3 Acquis de départ (+1 à +3)</h3><small class="card-sub">6 points à répartir (+1 Débutant, +2 Qualifié, +3 Expert). Libellés et descriptions modifiables.</small></div>
-        <span class="badge gold">Répartis : ${acqSum} / 6</span>
+        <div><h3>Profil d'inspiration (Thèmes) ou Personnalisé</h3><small class="card-sub">Les profils servent d'inspiration : tout reste librement modifiable ci-dessous.</small></div>
+        <button type="button" class="btn sm ${spirit.profileId === "custom" ? "gold" : ""}" onclick="applyProfile('custom')">✨ Profil personnalisé (Custom)</button>
+      </div>
+      <div class="theme-tabs">
+        ${DATA.themes.map(t => `
+          <button type="button" class="theme-tab ${t.id === selectedThemeId ? "active" : ""}" onclick="selectedThemeId='${t.id}';renderWizard()">${esc(t.name)}</button>
+        `).join("")}
+      </div>
+      <div class="profiles-grid">
+        ${theme.profiles.map(p => `
+          <button type="button" class="profile-card ${spirit.profileId === p.id ? "selected" : ""}" onclick="applyProfile('${p.id}')">
+            <strong>${esc(p.name)}</strong>
+            <small>${esc(p.acquis.map(a => a.name).join(" · "))}</small>
+          </button>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>Identité &amp; Concept</h3></div>
+      <div style="margin-bottom:10px">
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer">
+          <input type="checkbox" style="width:auto" ${spirit.isMediumSpirit ? "checked" : ""} onchange="spirit.isMediumSpirit=this.checked;saveSpirit()">
+          <span>Cet Esprit est l’Esprit du Médium (vivant, a subi une tragédie personnelle)</span>
+        </label>
+      </div>
+      <div class="grid-two">
+        <div>
+          <label class="field-label">Nom de l'Esprit</label>
+          <input type="text" value="${esc(spirit.name)}" placeholder="Ex. : Marguerite Lenoir" oninput="spirit.name=this.value;saveSpirit()">
+        </div>
+        <div>
+          <label class="field-label">Dates / Époque</label>
+          <input type="text" value="${esc(spirit.dates)}" placeholder="Ex. : 1853–1878" oninput="spirit.dates=this.value;saveSpirit()">
+        </div>
+        <div style="grid-column:1 / -1">
+          <label class="field-label">Concept &amp; Passé (modifiable)</label>
+          <textarea oninput="spirit.concept=this.value;saveSpirit()">${esc(spirit.concept)}</textarea>
+        </div>
+        <div style="grid-column:1 / -1">
+          <label class="field-label">${spirit.isMediumSpirit ? "Tragédie personnelle" : "Circonstances de la mort"}</label>
+          <textarea oninput="spirit.death=this.value;saveSpirit()">${esc(spirit.death)}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div><h3>Les 3 Acquis de départ (+1 à +3)</h3><small class="card-sub">6 points à répartir (+1 Débutant, +2 Qualifié, +3 Expert).</small></div>
+        <span class="badge ${acqSum === 6 ? "good" : "gold"}">Répartis : ${acqSum} / 6</span>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px">
         ${spirit.acquis.map((acq, idx) => `
@@ -862,12 +801,19 @@ function renderWizStep4(c) {
     </div>
 
     <div class="card">
-      <div class="card-header"><h3>Objets du Cabinet, Contacts &amp; Adversaires</h3></div>
+      <div class="card-header">
+        <div><h3>Objets du Cabinet (entre 2 et 4)</h3><small class="card-sub">${selectedProf ? `Suggestions du profil : ${esc(selectedProf.objects)}` : "Définissez 2 à 4 objets liés au passé de votre Esprit."}</small></div>
+        <button type="button" class="btn sm gold" onclick="addWizObject()" ${objs.length >= 4 ? "disabled" : ""}>+ Ajouter un objet</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+        ${objs.map((obj, idx) => `
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="text" value="${esc(obj)}" placeholder="Objet ${idx + 1}..." oninput="updateWizObject(${idx}, this.value)">
+            <button type="button" class="btn danger sm" onclick="removeWizObject(${idx})" ${objs.length <= 2 ? "disabled" : ""}>×</button>
+          </div>
+        `).join("")}
+      </div>
       <div class="grid-two">
-        <div style="grid-column:1 / -1">
-          <label class="field-label">Objets du Cabinet (2 à 4 objets recommandés)</label>
-          <textarea placeholder="Objets liés au passé de votre Esprit..." oninput="spirit.objects=this.value;saveSpirit()">${esc(spirit.objects)}</textarea>
-        </div>
         <div>
           <label class="field-label">Contacts (optionnel · 1 par acquis de milieu)</label>
           <textarea placeholder="PNJ alliés ou connaissances..." oninput="spirit.contacts=this.value;saveSpirit()">${esc(spirit.contacts)}</textarea>
@@ -879,6 +825,83 @@ function renderWizStep4(c) {
       </div>
     </div>
   `;
+}
+
+function applyProfile(profileId) {
+  if (profileId === "custom") {
+    spirit.profileId = "custom";
+    spirit.concept = "";
+    spirit.death = "";
+    spirit.objectsList = ["", ""];
+    spirit.objects = "";
+    spirit.acquis = [
+      { name: "Occupation principale", desc: "", value: 2, isMilieu: false },
+      { name: "Milieu social", desc: "", value: 2, isMilieu: true },
+      { name: "Loisir / Secondaire", desc: "", value: 2, isMilieu: false }
+    ];
+    saveSpirit();
+    renderWizard();
+    return;
+  }
+  for (const t of DATA.themes) {
+    const prof = t.profiles.find(p => p.id === profileId);
+    if (prof) {
+      spirit.themeId = t.id;
+      spirit.profileId = prof.id;
+      spirit.concept = prof.description;
+      spirit.death = prof.death;
+      // Split suggested objects into 2 to 4 items
+      const parts = prof.objects.replace(/\(cf\.[^)]+\)/gi, "").split(",").map(s => s.trim().replace(/\.$/, "")).filter(Boolean);
+      const list = parts.slice(0, 4);
+      while (list.length < 2) list.push("");
+      spirit.objectsList = list;
+      spirit.objects = list.filter(Boolean).join(", ");
+      const baseAcq = prof.acquis.map(a => ({
+        name: a.name,
+        desc: a.desc,
+        value: 2,
+        isMilieu: a.name.toUpperCase().includes("MILIEU")
+      }));
+      if (prof.choiceAcquis && prof.choiceAcquis.length) {
+        const ch = prof.choiceAcquis[0];
+        baseAcq.push({
+          name: ch.name,
+          desc: ch.desc,
+          value: 2,
+          isMilieu: ch.name.toUpperCase().includes("MILIEU"),
+          choices: prof.choiceAcquis
+        });
+      }
+      while (baseAcq.length < 3) baseAcq.push({ name: "Acquis libre", desc: "", value: 2, isMilieu: false });
+      spirit.acquis = baseAcq.slice(0, 3);
+      saveSpirit();
+      renderWizard();
+      return;
+    }
+  }
+}
+
+function addWizObject() {
+  if (!Array.isArray(spirit.objectsList)) spirit.objectsList = ["", ""];
+  if (spirit.objectsList.length >= 4) return;
+  spirit.objectsList.push("");
+  saveSpirit();
+  renderWizard();
+}
+
+function removeWizObject(idx) {
+  if ((spirit.objectsList || []).length <= 2) return;
+  spirit.objectsList.splice(idx, 1);
+  spirit.objects = spirit.objectsList.filter(Boolean).join(", ");
+  saveSpirit();
+  renderWizard();
+}
+
+function updateWizObject(idx, val) {
+  if (!Array.isArray(spirit.objectsList)) spirit.objectsList = ["", ""];
+  spirit.objectsList[idx] = val;
+  spirit.objects = spirit.objectsList.filter(Boolean).join(", ");
+  saveSpirit();
 }
 
 function chooseProfileAcquis(idx, name) {
@@ -903,50 +926,109 @@ function setWizAcquisVal(idx, v) {
   renderWizard();
 }
 
-function renderWizStep5(c) {
-  const distOptions = [
-    "3,2,1", "3,1,2", "2,3,1", "2,1,3", "1,3,2", "1,2,3"
-  ];
+// ÉTAPE 4 : ROUTINE (PROPOSITIONS GROUPÉES PAR ASPECT + TEXTE LIBRE)
+function renderWizStepRoutine(c) {
+  const maxVal = Math.max(spirit.aspects.neshama, spirit.aspects.rouah, spirit.aspects.nefesh);
+  const tiedTop = DATA.aspects.filter(a => spirit.aspects[a.id] === maxVal);
+  if (!tiedTop.some(a => a.id === spirit.routineAspect)) {
+    spirit.routineAspect = tiedTop[0].id;
+  }
+
+  c.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>Votre Routine de récupération de Périsprit</h3>
+          <small class="card-sub">Votre Aspect le plus fort est : <strong style="color:var(--gold)">${tiedTop.map(a => `${a.name} (${a.label})`).join(" / ")}</strong>. Choisissez une proposition ci-dessous ou rédigez la vôtre.</small>
+        </div>
+        <select style="width:auto" onchange="spirit.routineAspect=this.value;saveSpirit();renderWizard()">
+          ${DATA.aspects.map(a => `<option value="${a.id}" ${spirit.routineAspect === a.id ? "selected" : ""}>Aspect : ${esc(a.name)} (${esc(a.label)}) ${spirit.aspects[a.id] === maxVal ? "★" : ""}</option>`).join("")}
+        </select>
+      </div>
+      <label class="field-label">Routine retenue (modifiable ou libre)</label>
+      <textarea id="wizRoutineTextArea" placeholder="Décrivez votre routine..." oninput="spirit.routineText=this.value;saveSpirit()">${esc(spirit.routineText)}</textarea>
+    </div>
+
+    ${DATA.aspects.map(a => {
+      const isDominant = spirit.aspects[a.id] === maxVal;
+      const list = DATA.routines[a.id] || [];
+      return `
+        <div class="card" style="${isDominant ? "border-color:var(--gold);" : "opacity:0.88;"}">
+          <div class="card-header">
+            <div>
+              <h3>${esc(a.name)} (${esc(a.label)}) — +${spirit.aspects[a.id]}</h3>
+              <small class="card-sub">${esc(a.desc)}</small>
+            </div>
+            ${isDominant ? `<span class="badge gold">★ Aspect dominant</span>` : `<span class="badge">Autre Aspect</span>`}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px">
+            ${list.map(s => `
+              <button type="button" class="profile-card ${spirit.routineText === s ? "selected" : ""}" onclick="pickRoutineSuggestion('${a.id}', ${JSON.stringify(s).replace(/"/g, "&quot;")})">
+                <small style="margin:0;color:var(--ink);font-size:12px">${esc(s)}</small>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }).join("")}
+  `;
+}
+
+function pickRoutineSuggestion(aspectId, text) {
+  spirit.routineAspect = aspectId;
+  spirit.routineText = text;
+  saveSpirit();
+  renderWizard();
+}
+
+// ÉTAPE 5 : RÉPARTITION DES POUVOIRS + CATALOGUE SYNTHÉTIQUE POUR INFO
+function renderWizStepPowerDist(c) {
+  const distOptions = ["3,2,1", "3,1,2", "2,3,1", "2,1,3", "1,3,2", "1,2,3"];
   const curDist = spirit.powerDist.join(",");
 
   c.innerHTML = `
     <div class="card">
       <div class="card-header">
         <div>
-          <h3>Répartition &amp; Tirage des 6 Pouvoirs</h3>
-          <small class="card-sub">Obligatoirement 3 pouvoirs à un niveau, 2 à un autre, 1 au dernier. Tirez au D6 ou choisissez directement.</small>
+          <h3>Répartition des Pouvoirs par niveau</h3>
+          <small class="card-sub">Les 6 pouvoirs seront tirés au début de chaque partie (onglet Pouvoirs). Choisissez ici combien vous en avez par niveau (3, 2 et 1).</small>
         </div>
-        <select style="width:auto" onchange="setPowerDist(this.value)">
-          ${distOptions.map(d => {
-            const p = d.split(",");
-            return `<option value="${d}" ${curDist === d ? "selected" : ""}>Niv 1 : ${p[0]} · Niv 2 : ${p[1]} · Niv 3 : ${p[2]}</option>`;
-          }).join("")}
-        </select>
       </div>
-      <div class="powers-grid">
-        ${spirit.powers.map((slot, idx) => {
-          const list = DATA.powers[String(slot.level)] || [];
-          const chosen = list.find(p => p.id === slot.id);
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
+        ${distOptions.map(d => {
+          const p = d.split(",");
           return `
-            <div class="power-card ${chosen ? "active-power" : ""}">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-                <span class="badge gold">Niveau ${slot.level}</span>
-                <button type="button" class="btn sm" onclick="rollRandomPower(${idx})">🎲 Tirer 1D6</button>
-              </div>
-              <select onchange="spirit.powers[${idx}].id=this.value;saveSpirit();renderWizard()">
-                <option value="">— Choisir un pouvoir Niveau ${slot.level} —</option>
-                ${list.map(p => `<option value="${p.id}" ${p.id === slot.id ? "selected" : ""}>[D6=${p.die}] ${esc(p.name)} (${p.sphere}, P:${p.cost})</option>`).join("")}
-              </select>
-              ${chosen ? `
-                <div style="font-size:11.5px;color:var(--ink-muted);line-height:1.4">
-                  <strong style="color:var(--gold)">Sphère : ${esc(chosen.sphere)} · Périsprit : ${esc(chosen.cost)} · Contrôle : ${esc(chosen.control)}</strong><br>
-                  ${esc(chosen.desc)}
-                </div>
-              ` : `<small style="color:var(--ink-dim);font-size:11.5px">Aucun pouvoir sélectionné.</small>`}
-            </div>
+            <button type="button" class="profile-card ${curDist === d ? "selected" : ""}" onclick="setPowerDist('${d}')">
+              <strong>Niv 1 : ${p[0]} · Niv 2 : ${p[1]} · Niv 3 : ${p[2]}</strong>
+              <small>${p[0]} pouvoir(s) de niveau 1, ${p[1]} de niveau 2, ${p[2]} de niveau 3</small>
+            </button>
           `;
         }).join("")}
       </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>Aperçu des Pouvoirs &amp; Coûts en Périsprit (pour information)</h3>
+          <small class="card-sub">Liste synthétique des 36 pouvoirs pour vous aider à choisir votre répartition.</small>
+        </div>
+      </div>
+      ${["1", "2", "3"].map(lvl => `
+        <h4 style="color:var(--gold);margin:10px 0 6px;font-size:13px;text-transform:uppercase">Niveau ${lvl}</h4>
+        <div class="powers-grid" style="margin-bottom:10px">
+          ${DATA.powers[lvl].map(p => `
+            <div class="power-card" style="padding:8px 10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <strong style="font-size:13px;color:var(--ink)">${esc(p.name)}</strong>
+                <span class="badge gold" style="font-size:10px">Périsprit : ${esc(p.cost)}</span>
+              </div>
+              <small style="font-size:11px;color:var(--ink-muted)">Sphère : ${esc(p.sphere)} · Contrôle : ${esc(p.control)}</small>
+              <small style="font-size:11.5px;color:var(--ink-dim);line-height:1.35">${esc(p.desc)}</small>
+            </div>
+          `).join("")}
+        </div>
+      `).join("")}
     </div>
   `;
 }
@@ -973,7 +1055,6 @@ function rollRandomPower(slotIdx) {
   if (pick) {
     slot.id = pick.id;
     saveSpirit();
-    renderWizard();
   }
 }
 
@@ -982,22 +1063,23 @@ function finalizeSpirit() {
   const qTot = qualityTotals();
   if (qTot.qualitySpent !== qTot.qualityBudget) {
     alert(`Veuillez répartir exactement ${qTot.qualityBudget} points de Qualités (actuellement ${qTot.qualitySpent}).`);
-    wizardStep = 2; renderWizard(); return;
+    wizardStep = 1; renderWizard(); return;
   }
   if (qTot.totalDefects < 3) {
     alert("Veuillez attribuer au moins 3 points de défaut.");
-    wizardStep = 2; renderWizard(); return;
+    wizardStep = 1; renderWizard(); return;
   }
   const aspSum = Object.values(spirit.aspects).reduce((a, b) => a + Number(b || 0), 0);
   if (aspSum !== 6) {
     alert(`Veuillez répartir exactement 6 points d'Aspects (actuellement ${aspSum}).`);
-    wizardStep = 3; renderWizard(); return;
+    wizardStep = 2; renderWizard(); return;
   }
   const acqSum = spirit.acquis.reduce((a, b) => a + Number(b.value || 0), 0);
   if (acqSum !== 6) {
     alert(`Veuillez répartir exactement 6 points d'Acquis (actuellement ${acqSum}).`);
-    wizardStep = 4; renderWizard(); return;
+    wizardStep = 3; renderWizard(); return;
   }
+  spirit.objects = (spirit.objectsList || []).filter(Boolean).join(", ");
   spirit.isCreated = true;
   spirit.perisprit = 9;
   saveSpirit();
@@ -1109,7 +1191,7 @@ function updateLiveField(key, val) {
 // ---------------- POUVOIRS & CORRUPTIONS ----------------
 function renderPowersView() {
   document.getElementById("powersDistSub").textContent =
-    `Répartition : Niv 1 (${spirit.powerDist[0]}) · Niv 2 (${spirit.powerDist[1]}) · Niv 3 (${spirit.powerDist[2]})`;
+    `Répartition : Niv 1 (${spirit.powerDist[0]}) · Niv 2 (${spirit.powerDist[1]}) · Niv 3 (${spirit.powerDist[2]}) · Tirez ou sélectionnez vos pouvoirs en début de partie.`;
 
   document.getElementById("sheetPowersGrid").innerHTML = spirit.powers.map((slot, idx) => {
     const list = DATA.powers[String(slot.level)] || [];
@@ -1118,13 +1200,16 @@ function renderPowersView() {
       <div class="power-card ${p ? "active-power" : ""}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
           <span class="badge gold">Niveau ${slot.level}</span>
-          <button type="button" class="btn sm" onclick="rollRandomPowerInGame(${idx})">🎲 Échanger (1D6)</button>
+          <button type="button" class="btn sm" onclick="rollRandomPowerInGame(${idx})">🎲 Tirer 1D6</button>
         </div>
+        <select onchange="setPowerInGame(${idx}, this.value)">
+          <option value="">— Choisir un pouvoir Niveau ${slot.level} —</option>
+          ${list.map(x => `<option value="${x.id}" ${x.id === slot.id ? "selected" : ""}>[D6=${x.die}] ${esc(x.name)} (${x.sphere}, P:${x.cost})</option>`).join("")}
+        </select>
         ${p ? `
-          <strong style="font-size:15px;color:var(--gold-bright)">${esc(p.name)}</strong>
           <div style="font-size:11.5px;color:var(--ink-muted)">Sphère : <strong>${esc(p.sphere)}</strong> · Périsprit : <strong>${esc(p.cost)}</strong> · Contrôle : <strong>${esc(p.control)}</strong></div>
-          <p style="margin:4px 0 0;font-size:12.5px;line-height:1.45">${esc(p.desc)}</p>
-        ` : `<em style="color:var(--ink-dim)">Aucun pouvoir</em>`}
+          <p style="margin:2px 0 0;font-size:12.5px;line-height:1.45">${esc(p.desc)}</p>
+        ` : `<em style="color:var(--ink-dim);font-size:12px">À tirer en début de partie</em>`}
       </div>
     `;
   }).join("");
@@ -1156,6 +1241,11 @@ function renderPowersView() {
 
 function rollRandomPowerInGame(slotIdx) {
   rollRandomPower(slotIdx);
+  renderPowersView();
+}
+function setPowerInGame(slotIdx, powerId) {
+  spirit.powers[slotIdx].id = powerId;
+  saveSpirit();
   renderPowersView();
 }
 
