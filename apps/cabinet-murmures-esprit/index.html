@@ -1381,15 +1381,21 @@ function renderXpView() {
       </div>
     </div>
 
-    <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;grid-column:1 / -1">
       <strong style="display:block;margin-bottom:6px">Modifier une Routine — 8 PX</strong>
       <div style="display:flex;flex-direction:column;gap:6px">
-        <select id="xpNewRoutineAspect">
-          ${DATA.aspects.map(a => `<option value="${a.id}" ${spirit.routineAspect === a.id ? "selected" : ""}>${esc(a.name)} (${esc(a.label)})</option>`).join("")}
-        </select>
-        <div style="display:flex;gap:6px">
-          <input id="xpNewRoutineText" type="text" placeholder="Nouvelle routine...">
-          <button class="btn gold sm" type="button" ${canBuy(8) ? "" : "disabled"} onclick="buyModifyRoutine()">8 PX</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <select id="xpNewRoutineAspect" style="flex:1;min-width:180px" onchange="updateXpRoutineSuggestions(this.value)">
+            ${DATA.aspects.map(a => `<option value="${a.id}" ${spirit.routineAspect === a.id ? "selected" : ""}>Aspect : ${esc(a.name)} (${esc(a.label)})</option>`).join("")}
+          </select>
+          <select id="xpRoutineSuggestSel" style="flex:2;min-width:220px" onchange="if(this.value){document.getElementById('xpNewRoutineText').value=this.value;this.value='';}">
+            <option value="">— Choisir une suggestion officielle (optionnel) —</option>
+            ${(DATA.routines[spirit.routineAspect] || []).map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}
+          </select>
+        </div>
+        <textarea id="xpNewRoutineText" placeholder="Saisissez librement votre nouvelle routine..."></textarea>
+        <div style="display:flex;justify-content:flex-end">
+          <button class="btn gold sm" type="button" ${canBuy(8) ? "" : "disabled"} onclick="buyModifyRoutine()">Valider (8 PX)</button>
         </div>
       </div>
     </div>
@@ -1468,6 +1474,14 @@ function buyReduceDefect() {
   spirit.defects[qId] -= 1;
   const q = DATA.qualities.find(x => x.id === qId);
   recordXp(-4, `Suppression défaut : ${q.defect} (${spirit.defects[qId]})`);
+}
+
+function updateXpRoutineSuggestions(aspId) {
+  const sel = document.getElementById("xpRoutineSuggestSel");
+  if (!sel) return;
+  const list = DATA.routines[aspId] || [];
+  sel.innerHTML = `<option value="">— Choisir une suggestion officielle (optionnel) —</option>` +
+    list.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
 }
 
 function buyModifyRoutine() {
