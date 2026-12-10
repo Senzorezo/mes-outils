@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cabinet des Murmures — Gestionnaire d'Esprit</title>
+<style>
+:root{
+  --bg:#0b0a09;
+  --panel:#151311;
+  --panel2:#1d1916;
+  --panel-sub:#25201c;
+  --line:#3a312a;
+  --line-bright:#5a4d41;
+  --ink:#f2ece2;
+  --ink-muted:#b5a898;
+  --ink-dim:#7e7164;
+  --gold:#d4af37;
+  --gold-bright:#f1cf65;
+  --crimson:#9c2b2b;
+  --crimson-bright:#d64545;
+  --good:#56b881;
+  --radius:12px;
+  --shadow:0 12px 32px rgba(0,0,0,.48);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* HEADER */
+.app-header{
+  position:sticky;top:0;z-index:40;
+  background:linear-gradient(180deg,#1a1613,#110f0d);
+  border-bottom:1px solid var(--line);
+  padding:10px 16px;
+}
+.header-inner{
+  max-width:1100px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-title{font-weight:900;font-size:15px;color:var(--gold);letter-spacing:.03em}
+.brand-sub{font-size:11.5px;color:var(--ink-muted)}
+.header-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stat-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 10px;border-radius:999px;
+  border:1px solid var(--line-bright);background:var(--panel2);
+  font-size:12px;font-weight:700;
+}
+.stat-pill strong{color:var(--gold-bright)}
+
+/* MAIN */
+main{max-width:1100px;margin:0 auto;padding:16px 16px 92px}
+.screen{display:none}
+.screen.active{display:block}
+
+/* CARDS & BUTTONS */
+.card{
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.card-header{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line);
+}
+.card-header h2,.card-header h3{margin:0;color:var(--gold);font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.card-sub{font-size:12px;color:var(--ink-muted);display:block;margin-top:3px}
+
+.btn{
+  border:1px solid var(--line-bright);background:var(--panel-sub);color:var(--ink);
+  border-radius:8px;padding:8px 13px;font-size:12.5px;font-weight:700;transition:.15s;
+}
+.btn:hover:not(:disabled){border-color:var(--gold);background:#2e2722}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.gold,.btn.primary{background:#5e4616;border-color:var(--gold);color:#fff6dc}
+.btn.gold:hover:not(:disabled),.btn.primary:hover:not(:disabled){background:#76581c}
+.btn.danger{background:#3b1919;border-color:#8a3535;color:#ffd4d4}
+.btn.danger:hover:not(:disabled){background:#522222}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink-muted)}
+.btn.sm{padding:5px 10px;font-size:11.5px}
+.btn-circle{
+  width:28px;height:28px;border-radius:50%;border:1px solid var(--line-bright);
+  background:var(--panel);color:var(--ink);font-weight:900;display:inline-grid;place-items:center;padding:0;
+}
+.btn-circle:hover:not(:disabled){border-color:var(--gold);color:var(--gold-bright)}
+.btn-circle:disabled{opacity:.35;cursor:not-allowed}
+
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;
+  border:1px solid var(--line-bright);background:var(--panel);color:var(--ink-muted);
+}
+.badge.gold{border-color:var(--gold);color:var(--gold-bright);background:rgba(212,175,55,.12)}
+.badge.good{border-color:var(--good);color:var(--good);background:rgba(86,184,129,.12)}
+.badge.danger{border-color:var(--crimson-bright);color:#ffb3b3;background:rgba(156,43,43,.2)}
+
+input[type="text"],input[type="number"],textarea,select{
+  width:100%;background:var(--panel);border:1px solid var(--line-bright);border-radius:8px;
+  padding:8px 10px;color:var(--ink);font-size:13px;
+}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+textarea{resize:vertical;min-height:68px;line-height:1.45}
+label.field-label{display:block;font-size:11.5px;font-weight:700;color:var(--ink-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+
+/* HOME SCREEN */
+.home-hero{text-align:center;padding:34px 20px}
+.home-hero h1{margin:0 0 8px;font-size:26px;color:var(--gold);letter-spacing:.03em}
+.home-hero p{margin:0 auto 22px;max-width:600px;color:var(--ink-muted);font-size:13.5px;line-height:1.55}
+.home-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+
+/* WIZARD STEPPER */
+.wizard-steps{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px;
+}
+.wiz-step-btn{
+  border:1px solid var(--line);background:var(--panel);color:var(--ink-muted);
+  border-radius:8px;padding:8px 6px;font-size:11.5px;font-weight:700;text-align:center;
+}
+.wiz-step-btn.active{border-color:var(--gold);background:rgba(212,175,55,.14);color:var(--gold-bright)}
+.wiz-step-btn.done{border-color:#4b8a64;color:#9de0b6}
+
+.wizard-budget-bar{
+  position:sticky;top:62px;z-index:25;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:rgba(21,19,17,.96);backdrop-filter:blur(8px);
+  border:1px solid var(--gold);border-radius:10px;padding:10px 14px;margin-bottom:14px;
+}
+
+/* PROFILES GALLERY */
+.theme-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.theme-tab{
+  border:1px solid var(--line);background:var(--panel);color:var(--ink-muted);
+  border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;
+}
+.theme-tab.active{border-color:var(--gold);background:rgba(212,175,55,.16);color:var(--gold-bright)}
+
+.profiles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:12px}
+.profile-card{
+  text-align:left;border:1px solid var(--line);background:var(--panel);
+  border-radius:9px;padding:10px 12px;transition:.15s;
+}
+.profile-card:hover{border-color:var(--line-bright);background:var(--panel-sub)}
+.profile-card.selected{border-color:var(--gold);background:rgba(212,175,55,.12);box-shadow:0 0 0 1px var(--gold)}
+.profile-card strong{display:block;font-size:13px;color:var(--ink)}
+.profile-card small{display:block;font-size:11px;color:var(--ink-muted);margin-top:3px;line-height:1.35}
+
+/* QUALITIES & DEFECTS GRID */
+.qualities-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}
+.quality-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.quality-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.quality-name{font-weight:800;font-size:14px;color:var(--ink)}
+.quality-val{font-size:18px;font-weight:900;color:var(--gold-bright);min-width:34px;text-align:center}
+.defect-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-top:6px;border-top:1px dashed var(--line);font-size:12px;
+}
+.defect-name{color:#e69b9b;font-weight:700}
+
+/* ASPECTS */
+.aspects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.aspect-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;
+  display:flex;flex-direction:column;gap:6px;
+}
+
+/* PERISPRIT CIRCLES */
+.perisprit-track{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.perisprit-orb{
+  width:28px;height:28px;border-radius:50%;
+  border:2px solid var(--gold);background:radial-gradient(circle at 35% 30%,#fff6d1,var(--gold) 65%,#705316);
+  box-shadow:0 0 10px rgba(212,175,55,.35);padding:0;transition:.15s;
+}
+.perisprit-orb.spent{
+  background:transparent;border-color:var(--line-bright);box-shadow:none;opacity:.5;
+}
+
+/* POWERS TABLE */
+.powers-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.power-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.power-card.active-power{border-color:var(--gold)}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:45;
+  background:rgba(17,15,13,.96);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);padding:6px 10px;
+}
+.bottom-nav-inner{
+  max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+}
+.nav-tab-btn{
+  border:1px solid transparent;background:transparent;color:var(--ink-muted);
+  border-radius:8px;padding:7px 4px;font-size:11.5px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.nav-tab-btn.active{border-color:var(--gold);background:rgba(212,175,55,.14);color:var(--gold-bright)}
+
+.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:740px){
+  .wizard-steps{grid-template-columns:repeat(2,1fr)}
+  .grid-two{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span style="font-size:20px">🕯️</span>
+      <div>
+        <div class="brand-title" id="headerTitle">Cabinet des Murmures — Esprit</div>
+        <div class="brand-sub" id="headerSub">Création &amp; Suivi d'Esprit</div>
+      </div>
+    </div>
+    <div class="header-pills hidden" id="headerPills">
+      <div class="stat-pill">
+        <span>Périsprit</span>
+        <button class="btn-circle" style="width:22px;height:22px;font-size:12px" type="button" onclick="adjustPerisprit(-1)">-</button>
+        <strong id="hdrPerisprit">9 / 9</strong>
+        <button class="btn-circle" style="width:22px;height:22px;font-size:12px" type="button" onclick="adjustPerisprit(1)">+</button>
+      </div>
+      <div class="stat-pill">
+        <span>PX</span>
+        <strong id="hdrXp">0</strong>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 1. ACCUEIL -->
+  <section id="screen-home" class="screen active">
+    <div class="card home-hero">
+      <h1>Le Cabinet des Murmures</h1>
+      <p>Assistant de création guidée et fiche de suivi interactive pour votre <strong>Esprit</strong> (ou l’Esprit du Médium), fidèle aux règles du Livre des Esprits et aux 38 profils types.</p>
+      <div class="home-actions">
+        <button class="btn gold" type="button" onclick="startCreationWizard()">✨ Créer un nouvel Esprit</button>
+        <button class="btn hidden" id="btnResumeSpirit" type="button" onclick="resumeActiveSpirit()">📜 Reprendre l’Esprit en cours</button>
+        <button class="btn ghost" type="button" onclick="triggerImportJson()">📥 Importer un JSON</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. WIZARD DE CRÉATION -->
+  <section id="screen-create" class="screen">
+    <div class="wizard-steps" id="wizardStepsBar"></div>
+    <div class="wizard-budget-bar" id="wizardBudgetBar"></div>
+    <div id="wizardStepContent"></div>
+    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px">
+      <button class="btn ghost" type="button" id="wizPrevBtn" onclick="prevWizardStep()">← Précédent</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn danger sm" type="button" onclick="showScreen('screen-home')">Annuler</button>
+        <button class="btn gold" type="button" id="wizNextBtn" onclick="nextWizardStep()">Suivant →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FICHE D'ESPRIT (EN JEU) -->
+  <section id="screen-sheet" class="screen">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 id="sheetName">Esprit</h2>
+          <small class="card-sub" id="sheetSubtitle">Profil · Époque</small>
+        </div>
+        <span class="badge gold" id="sheetRoleBadge">Esprit Hantant</span>
+      </div>
+      <p id="sheetConcept" style="margin:0;font-size:13px;line-height:1.5;color:var(--ink-muted)"></p>
+    </div>
+
+    <!-- Périsprit & Routine -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Périsprit &amp; Routine</h3>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="badge gold" id="sheetPerispritBadge">9 / 9</span>
+          <button class="btn sm gold" type="button" onclick="rollRoutinePerisprit()">🎲 Récupérer 1D (Routine)</button>
+        </div>
+      </div>
+      <div class="perisprit-track" id="sheetPerispritTrack" style="margin-bottom:10px"></div>
+      <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12.5px">
+        <strong style="color:var(--gold)">Routine (<span id="sheetDominantAspect"></span>) :</strong>
+        <span id="sheetRoutineText" style="color:var(--ink)"></span>
+      </div>
+    </div>
+
+    <!-- Aspects -->
+    <div class="card">
+      <div class="card-header"><h3>Aspects</h3></div>
+      <div class="aspects-grid" id="sheetAspectsGrid"></div>
+    </div>
+
+    <!-- Qualités & Défauts -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Qualités &amp; Défauts</h3>
+        <small class="card-sub">Qualités (1D–5D) et Défauts associés (progression via onglet PX)</small>
+      </div>
+      <div class="qualities-grid" id="sheetQualitiesGrid"></div>
+    </div>
+
+    <!-- Acquis, Objets, Contacts & Adversaires -->
+    <div class="card">
+      <div class="card-header"><h3>Acquis, Objets du Cabinet, Contacts &amp; Adversaires</h3></div>
+      <div id="sheetAcquisList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:12px"></div>
+      <div class="grid-two">
+        <div>
+          <label class="field-label">Objets du Cabinet (1 Périsprit pour matérialiser)</label>
+          <textarea id="sheetObjectsInput" oninput="updateLiveField('objects', this.value)"></textarea>
+        </div>
+        <div>
+          <label class="field-label">Contacts</label>
+          <textarea id="sheetContactsInput" oninput="updateLiveField('contacts', this.value)"></textarea>
+        </div>
+        <div style="grid-column:1 / -1">
+          <label class="field-label">Adversaires</label>
+          <textarea id="sheetAdversariesInput" oninput="updateLiveField('adversaries', this.value)"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. POUVOIRS & CORRUPTIONS -->
+  <section id="screen-powers" class="screen">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>Pouvoirs de l'Esprit (6 pouvoirs)</h3>
+          <small class="card-sub" id="powersDistSub">Répartition</small>
+        </div>
+      </div>
+      <div class="powers-grid" id="sheetPowersGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>Corruptions (Dibbouk)</h3>
+          <small class="card-sub">Un Esprit hérite d'une corruption lorsqu'un de ses défauts atteint 5.</small>
+        </div>
+        <select id="addCorruptionSelect" style="width:auto;min-width:210px" onchange="addCorruptionFromSelect(this.value);this.value=''">
+          <option value="">+ Ajouter une corruption...</option>
+        </select>
+      </div>
+      <div id="sheetCorruptionsAlert"></div>
+      <div id="sheetCorruptionsList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </section>
+
+  <!-- 5. EXPÉRIENCE (PX) -->
+  <section id="screen-xp" class="screen">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>Expérience (PX)</h3>
+          <small class="card-sub">Modèle Vampire : saisissez un gain ou une dépense avec un motif</small>
+        </div>
+        <span class="badge gold" style="font-size:14px" id="xpAvailableBadge">0 PX disponibles</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px">
+        <div style="width:110px">
+          <label class="field-label">Montant PX</label>
+          <input id="xpAwardAmount" type="number" value="4">
+        </div>
+        <div style="flex:1;min-width:200px">
+          <label class="field-label">Motif / Historique</label>
+          <input id="xpAwardComment" type="text" placeholder="Ex. : Fin de scénario — Intrigue résolue">
+        </div>
+        <button class="btn gold" type="button" onclick="awardXp()">+ Ajouter PX</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>Dépenses de Progression Individuelle (Livre p. 125–126)</h3></div>
+      <div class="grid-two" id="xpBuyGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>Historique des PX</h3></div>
+      <div id="xpLedgerList" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+  </section>
+
+  <!-- 6. OPTIONS -->
+  <section id="screen-options" class="screen">
+    <div class="card">
+      <div class="card-header"><h3>Gestion &amp; Sauvegarde</h3></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn gold" type="button" onclick="exportJson()">📤 Exporter la fiche (JSON)</button>
+        <button class="btn" type="button" onclick="triggerImportJson()">📥 Importer un JSON</button>
+        <button class="btn" type="button" onclick="showScreen('screen-home')">🏠 Écran d'accueil</button>
+        <button class="btn danger" type="button" onclick="if(confirm('Créer un nouvel Esprit et remplacer celui-ci ?')) startCreationWizard()">✨ Nouvel Esprit</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav id="bottomNav" class="bottom-nav hidden">
+  <div class="bottom-nav-inner">
+    <button class="nav-tab-btn active" data-screen="screen-sheet" type="button" onclick="showScreen('screen-sheet')">
+      <span>☾</span><span>Esprit</span>
+    </button>
+    <button class="nav-tab-btn" data-screen="screen-powers" type="button" onclick="showScreen('screen-powers')">
+      <span>✦</span><span>Pouvoirs</span>
+    </button>
+    <button class="nav-tab-btn" data-screen="screen-xp" type="button" onclick="showScreen('screen-xp')">
+      <span>✧</span><span>PX</span>
+    </button>
+    <button class="nav-tab-btn" data-screen="screen-options" type="button" onclick="showScreen('screen-options')">
+      <span>⚙</span><span>Options</span>
+    </button>
+  </div>
+</nav>
+
+<input id="importJsonFile" type="file" accept="application/json" class="hidden" onchange="handleImportJson(event)">
+
+<script id="cdm-data" type="application/json">{"themes": [{"id": "l_aventure", "name": "L'Aventure", "profiles": [{"id": "d_tective_conseil", "name": "Détective Conseil", "theme": "L'Aventure", "description": "Vous étiez un détective privé, à votre compte ou au sein d'une agence, et vous meniez, contre rémunération, des enquêtes à la demande de vos clients. Si le plus gros de vos affaires consistait à rechercher des personnes disparues ou à mettre à jour des adultères, il vous arrivait d'assister ou de supplanter la police dans l'élucidation de crimes sordides ou machiavéliques...", "acquis": [{"name": "DÉGUISEMENT", "desc": "Vous avez appris à vous grimer pour vous fondre dans tout type de milieu sans qu'on vous reconnaisse."}, {"name": "INVESTIGATION", "desc": "Vous vous fiez à vos capacités de déduction. Vous savez recueillir et analyser les faits et les indices. Vous vous documentez constamment sur les méthodes modernes d'investigation et les expérimentez."}, {"name": "PÈGRE (MILIEU) OU POLICE (MILIEU)", "desc": "Vous connaissez les figures de l'un de ces milieux, que vous fréquentiez pour obtenir des informations."}], "choiceAcquis": [], "weapons": "Revolver léger ou pistolet de poche.", "objects": "Une loupe, une grande carte de la ville, un indice issu d'une affaire laissée en suspens.", "death": "Vos enquêtes vous ont mis sur la piste d'un complot de grande envergure impliquant des notables appartenant à plusieurs sociétés secrètes. Il vous semblait distinguer l'œuvre d'un génie du crime derrière leurs actions. Vous êtes mort avant d'avoir pu mettre à jour la vérité, en inhalant la ricine contenue dans un courrier qui vous était adressé."}, {"id": "explorateur", "name": "Explorateur", "theme": "L'Aventure", "description": "Vous meniez des expéditions dans les recoins inexplorés de la planète pour le compte de l'Empire ou d'une compagnie privée. Vous découvriez, parfois au péril de votre vie, les paysages, la faune et les peuplades de ces lieux reculés, permettant au commerce, ou au progrès, de s'y aventurer à votre suite.", "acquis": [{"name": "GÉOGRAPHIE", "desc": "Vous avez des connaissances poussées en géographie et vous avez pu vérifier sur le terrain l'exactitude des cartes."}, {"name": "NÉGOCIATION", "desc": "Vous avez appris à négocier âprement, que ce soit pour financer vos expéditions ou obtenir l'aide des populations indigènes."}, {"name": "SURVIE", "desc": "Vous êtes capable de vous repérer en pleine nature, vous savez bâtir des abris, chasser et identifier les plantes comestibles."}], "choiceAcquis": [], "weapons": "Couteau, machette, fusil de chasse.", "objects": "Une longue-vue, une vieille malle, un casque colonial, une peau de fauve, une carte, un manteau de fourrure épaisse (cf. page 75).", "death": "Vous êtes revenu de l'un de vos voyages avec un objet rituel dans votre malle, une pièce à ajouter à votre collection de souvenirs. Bizarrement, les nuits qui suivirent votre retour à Paris furent envahies d'étranges cauchemars, vous laissant, à votre réveil, en sueur, fiévreux, en proie au vertige. Il vous semble bien avoir vu un « sauvage » s'avancer près de votre lit dans la pénombre, à moins qu'il se fût agi d'une hallucination. En tout cas, votre dernier souvenir est celui de son arme s'enfonçant dans vos chairs ensuquées."}, {"id": "garde_du_corps_n_o_helv_te", "name": "Garde du corps néo-helvète", "theme": "L'Aventure", "description": "Vous aviez fait votre carrière auprès de riches éleveurs néo-helvètes ou en assurant la sécurité d'une exploitation minière. Redoutable tireur, votre nom est connu dans le Far West et rares sont ceux qui auraient voulu vous chercher des noises. Vous étiez venu en Europe pour escorter votre employeur dans l'un de ses voyages d'affaires.", "acquis": [{"name": "ÉQUITATION", "desc": "Monter à cheval vous est aussi naturel que de marcher."}, {"name": "GÂCHETTE", "desc": "Vous êtes redoutable avec une arme à feu."}, {"name": "NOUVELLE HELVÉTIE (MILIEU)", "desc": "Vous avez la culture des grands espaces d'Amérique de l'Ouest, des villes de mineurs et des ranchs. Vous parlez, à des degrés divers, français, allemand, anglais et espagnol."}], "choiceAcquis": [], "weapons": "Revolver (calibre moyen), carabine, couteau.", "objects": "Une selle de cheval, un fer à cheval, un crâne de bison, quelques francs américains, un chapeau de cow-boy, de vieilles bottes, un bijou indien, un gilet de cuir épais (cf. page 74).", "death": "On vous a tiré dans le dos alors que vous escortiez votre patron vers une réunion importante. Celui-ci a été abattu juste après vous, alors que vous rendiez l'âme sur les pavés parisiens..."}]}, {"id": "l_ordre", "name": "L'Ordre", "profiles": [{"id": "agent_de_la_s_ret_g_n_rale", "name": "Agent de la Sûreté Générale", "theme": "L'Ordre", "description": "Vous aviez commencé comme n'importe quel malfrat à commettre des larcins, des cambriolages, peut-être pire. Bien qu'assez malin, vous avez fini par vous faire prendre, pour quelque chose de grave. Peut-être êtes-vous passé par le bagne. Peut-être vous a-t-on proposé très vite un marché : des informations contre la liberté, et de l'argent. Vous étiez, depuis, un agent infiltré dans le milieu criminel, membre de la brigade de la Sûreté, la police secrète que Fouché et Vidocq ont dirigée.", "acquis": [{"name": "BRIGADE DE LA SÛRETÉ (MILIEU)", "desc": "Vous connaissez les techniques de filature et d'interrogatoire. Vous gardez les oreilles ouvertes et vous savez vous fier à votre sens de l'observation."}, {"name": "DÉGUISEMENT", "desc": "Vous savez vous grimer de manière à vous fondre d'un milieu à l'autre."}, {"name": "PÈGRE (MILIEU) OU MILIEUX ANARCHISTES (MILIEU)", "desc": "Vous faisiez partie intégrante de la pègre ou des cercles d'agitateurs sans qu'on soupçonne votre véritable rôle. Vous en connaissez les principaux acteurs et leurs hommes de main. Vous savez vous battre et utiliser les armes de la rue. Vous maîtrisez l'argot des voleurs."}], "choiceAcquis": [], "weapons": "Revolver (calibre moyen), casse-tête, couteau, poing américain.", "objects": "Des postiches et des tenues de malfrat, quelques feuillets de rapport, des photos anthropométriques de criminels, des reproductions de tatouages de la pègre, un manteau de cuir traité ou une chemise métallique (cf. page 75).", "death": "Quelqu'un vous a vendu ! Votre affiliation a été révélée et ceux que vous espionniez vous ont tendu un guet-apens ! Votre cadavre, misérablement disloqué, a été abandonné en évidence à même la rue. Dans le milieu, on donne désormais votre nom aux rats."}, {"id": "garde_a_rien", "name": "Garde aérien", "theme": "L'Ordre", "description": "Vous faisiez partie d'un escadron de la garde aérienne parisienne et voliez au-dessus de la ville pour repérer les mouvements de foule et maintenir l'ordre. Basé à l'aérogare militaire de Montmartre, vous preniez soin de votre aile volante. Votre statut prestigieux vous offrait l'admiration des honnêtes gens, ainsi que le mépris des républicains et des agitateurs.", "acquis": [{"name": "GARDE AÉRIENNE (MILIEU)", "desc": "Vous savez manier une aile volante, vous êtes rompus à l'exercice du tir à longue distance et vous savez manier le sabre. Votre statut de garde vous apportait respect et notoriété."}, {"name": "INTRÉPIDITÉ", "desc": "Vous ne souffrez pas du vertige et votre entraînement vous aide à vous déplacer sans crainte au bord du vide. Vous n'êtes pas facilement intimidable."}, {"name": "PILOTAGE", "desc": "Vous savez piloter la plupart des appareils motorisés individuels, qu'ils soient volants, roulants ou nautiques."}], "choiceAcquis": [], "weapons": "Sabre, revolver (calibre moyen), fusil à répétition (monté sur l'aile volante).", "objects": "L'aile volante, un sabre d'apparat, des médailles, une carte de la ville, un casque militaire, une cuirasse militaire (cf. page 75).", "death": "Alors que votre escadrille intervenait au sol après avoir repéré un début d'émeute, vous êtes resté prisonnier de votre harnais tandis que la foule s'approchait de votre aile. Incapable de vous détacher ou de décoller à temps, vous avez vite été submergé, puis lynché par les émeutiers en colère."}, {"id": "inspecteur_de_police", "name": "Inspecteur de police", "theme": "L'Ordre", "description": "Entré comme sergent de ville dans la police, vous avez composé comme il vous était possible de le faire sous l'autorité d'un commissaire alcoolique et d'inspecteurs imbéciles. Motivé par l'idée de justice et fasciné par la science, vous avez passé le concours d'inspecteur auprès de la Préfecture. Vous vous appliquiez depuis à exercer votre métier avec éthique, équité et bon sens.", "acquis": [{"name": "PÈGRE (MILIEU)", "desc": "Vous connaissez les acteurs du milieu et leurs subordonnés. Vous savez parler leur langage."}, {"name": "POLICE (MILIEU)", "desc": "En plus d'être entraîné au maniement des armes, vous connaissez les techniques de filature et d'interrogatoire. Les sergents de ville étaient sous vos ordres."}, {"name": "TECHNIQUES SCIENTIFIQUES", "desc": "Vous vous intéressiez vivement aux nouvelles techniques d'enquête que vous expérimentiez au cours de vos enquêtes (anthropométrie criminelle, analyse graphologique, autopsie, relevés d'empreintes)."}], "choiceAcquis": [], "weapons": "Matraque, revolver (calibre moyen).", "objects": "Une loupe, une grande carte de la ville, des piles de rapports, un gilet de cuir épais (cf. page 75).", "death": "Vos méthodes et votre probité ne vous ont pas fait que des alliés parmi vos confrères, dont beaucoup sont corrompus jusqu'à l'os. Peut-être avez-vous fourré votre nez là où vous n'auriez pas dû, posé les mauvaises questions... Toujours est-il que du monde vous attendait là où vous pensiez retrouver un témoin, éliminé, lui aussi."}, {"id": "sergent_de_ville", "name": "Sergent de ville", "theme": "L'Ordre", "description": "En tant que fonctionnaire de police, vous étiez une figure d'autorité. Vous participiez à maintenir l'ordre dans la ville, usant de la force si besoin. Vous étiez sous les ordres du commissaire et des inspecteurs de police et agissiez dans le cadre de votre division.", "acquis": [{"name": "BOISSON", "desc": "L'alcoolisme fait des ravages dans la police. La boisson vous permettait de vous réchauffer lors des patrouilles. Il vous en fallait beaucoup pour être ivre."}, {"name": "PÈGRE (MILIEU)", "desc": "À force de patrouiller et de les voir défiler au commissariat, vous êtes capable d'identifier les membres de la pègre et connaissez leurs liens."}, {"name": "POLICE (MILIEU)", "desc": "Vous faisiez partie d'un commissariat de police, êtes entraîné au maniement des armes, et vous savez maîtriser un individu agité."}], "choiceAcquis": [], "weapons": "Matraque, sabre, revolver (calibre moyen).", "objects": "Des menottes, des bouteilles d'alcool, des clichés anthropométriques des criminels.", "death": "Un colosse auquel vous veniez de passer les menottes a réussi à vous prendre comme otage, serrant ses fers autour de votre gorge. Tandis que l'inspecteur pointait son arme vers le forcené, celui-ci fit un pas de trop en arrière et bascula au-dessus du parapet du pont sur lequel vous vous trouviez, vous emportant avec lui vers les eaux glacées de la Seine."}, {"id": "soldat", "name": "Soldat", "theme": "L'Ordre", "description": "Vous serviez l'Empire au péril de votre vie, partant au front dès que la France ou ses intérêts étaient menacés. Vous avez vu du pays. Vous vous êtes battu. Vous avez vu des gars mourir, les vôtres comme vos ennemis. Quels que soient votre corps d'armée, votre division et votre compagnie, vous incarniez la fierté du peuple français et vous veilliez en toute occasion à défendre votre honneur.", "acquis": [{"name": "ARMÉE (MILIEU)", "desc": "Vous étiez un soldat, vous savez vous battre, donner ou recevoir des ordres. Vous étiez un maillon de la chaîne de commandement impériale et auriez donné votre vie sans hésiter pour la France."}, {"name": "JEU", "desc": "Les mois passés en caserne à attendre un ordre de mobilisation ont fait de vous un joueur aguerri, qui échangeait alcool et argent en fonction de ses victoires ou de ses échecs. Vous appréciez aussi bien les jeux de cartes, appris auprès des officiers, que les jeux de dés."}], "choiceAcquis": [{"name": "NAVIGATION (POUR LA MARINE)", "desc": "Vous savez naviguer et vous orienter en mer."}, {"name": "INTRÉPIDITÉ (POUR L'ARMÉE DE L'AIR)", "desc": "Vous ne souffrez pas du vertige et votre entraînement vous aide à vous déplacer sans crainte au bord du vide. Vous n'êtes pas facilement intimidable."}, {"name": "SURVIE (POUR LES TROUPES TERRESTRES)", "desc": "Vous savez survivre en milieu hostile, vous repérer et allumer des feux, ainsi que vous dissimuler."}], "weapons": "Revolver (gros calibre pour l'armée de terre, sinon calibre moyen) et épée pour les officiers. Fusil à baïonnette, couteau pour les troupes.", "objects": "Un calotype de l'être aimé, une vieille gamelle, une boussole militaire, quelques douilles de munitions, un étui de mortier, le drapeau de l'Empire.", "death": "Vous aviez survécu aux plus terribles batailles. Mais vous avez péri lors d'un duel, tué par l'un des vôtres qui, après une nuit de beuverie, avait lâché quelques mots de trop et pris votre gant sur la joue. Au moins, votre honneur est sauf..."}]}, {"id": "le_beau_monde", "name": "Le Beau Monde", "profiles": [{"id": "cocotte", "name": "Cocotte", "theme": "Le Beau Monde", "description": "Comédienne ou chanteuse, votre nom faisait rêver tous les hommes de l'Empire et vous vous appliquiez à faire tomber dans votre lit les plus prestigieux d'entre eux. Vos nombreux amants (des ducs, des rois, des ministres, des financiers et des écrivains) vous entretenaient et vous permettaient de vivre dans un luxe opulent. Les sublimes parures dont vous vous couvriez vous faisaient oublier un passé souvent sinistre. Vous vous appliquiez à humilier toutes celles qui auraient pu vous y renvoyer.", "acquis": [{"name": "BEAU MONDE (MILIEU)", "desc": "Vos courtisans et vos amants vous avaient ouvert la porte vers le grand monde, votre carnet de bal était rempli et vous étiez une célébrité dans toute l'Europe."}, {"name": "COMÉDIE (MILIEU)", "desc": "Vous savez occuper une scène et déclamer. Vous vous imprégnez de vos rôles, après tout, votre existence en était un. En grande séductrice, vous savez tenter, provoquer, cajoler ou parfois mépriser un homme pour que celui-ci ne puisse vous enlever de son esprit."}, {"name": "DEMI-MONDE (MILIEU)", "desc": "Vous aviez encore quelques connexions avec les milieux interlopes que vous aviez fréquentés dans le passé et vous savez reconnaître un intrigant lorsque vous en croisez un."}], "choiceAcquis": [], "weapons": "Pistolet de poche.", "objects": "Une psyché, des bijoux précieux, des tenues splendides, une vieille robe abîmée et laide.", "death": "Un beau matin, votre magnifique chevelure a commencé à tomber en d'ignobles paquets, vous laissant, en quelques jours, chauve comme un vieillard ! Quelle malédiction avait bien pu vous frapper, ou quel poison avait-on pu vous administrer à votre insu ? Vous avez bien tenté de vous montrer, un coûteux postiche sur la tête, mais ceux qui se damnaient jusque-là pour vous, étouffaient désormais leurs rires méprisants. Humiliée, vous vous êtes défenestrée."}, {"id": "diplomate", "name": "Diplomate", "theme": "Le Beau Monde", "description": "Issu d'une des puissances du monde, vous étiez à Paris pour représenter les intérêts de votre patrie et entretenir les relations avec le pouvoir impérial français. Rattaché au palais de l'ambassadeur, vous aviez un rôle déterminant dans les négociations en cours ou profitiez simplement de votre position pour goûter les plaisirs du phare de l'Europe.", "acquis": [{"name": "CULTURE", "desc": "Votre très bonne éducation ainsi que vos voyages ont formé votre esprit et développé vos connaissances."}, {"name": "NOTABILITÉ (MILIEU)", "desc": "Vous faisiez partie de la scène diplomatique internationale. Vous apparaissiez dans tous les événements officiels du pays qui vous accueillait. Votre parcours a pu vous faire connaître les cours de nombreux pays, ainsi que leurs membres."}, {"name": "POLITIQUE", "desc": "Vous êtes rompu au discours diplomatique et à la négociation. Vous savez signifier vos impératifs sans froisser vos interlocuteurs."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Des cigares, un planisphère, un hublot de dirigeable.", "death": "Vous avez été victime d'un attentat ! Alors que vous vous apprêtiez à descendre de votre cabriolet, un inconnu a ouvert le feu sur vous, vous terrassant. Alors que vous vous vidiez de votre sang, votre meurtrier s'enfuit dans la foule paniquée."}, {"id": "femme_d_affaires", "name": "Femme d'affaires", "theme": "Le Beau Monde", "description": "Vous aviez profité des opportunités du libéralisme pour créer et faire prospérer votre compagnie, passant d'un statut et d'une activité modeste, hérités de vos parents, à celui, enviable de grande patronne. Rigoureuse et impitoyable, vous étiez entièrement focalisée sur la croissance de votre activité. Pour cela, vous meniez une lutte acharnée contre tous ceux qui se mettaient en travers de votre chemin.", "acquis": [{"name": "AFFAIRES (MILIEU)", "desc": "Vous savez acquérir des marchés et conclure des accords commerciaux. Vous connaissez parfaitement les acteurs de la grande machine économique mondiale."}, {"name": "BEAU MONDE (MILIEU)", "desc": "Votre réussite avait fait de vous un personnage incontournable et controversé du beau-monde. Vous participiez à tous types d'événements où vous croisiez vos concurrents et entreteniez votre réputation."}, {"name": "CULTE D'ARTEMIS (MILIEU)", "desc": "Votre montée en puissance vous a violemment confrontée à la domination masculine. Vous aviez trouvé un soutien inespéré au sein de ce culte, ainsi qu'une communauté de femmes solidaires et indépendantes. Là où les hommes fréquentent les loges maçonniques, vous trouviez de la force au sein de votre sororité (voir la Religion, page 100)."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Un grand coffre-fort, l'intérieur d'un carrosse, un produit à succès, des accessoires du culte (arc de cérémonie, médaillon, robe...).", "death": "Votre cabriolet a été attaqué par des inconnus alors que vous reveniez d'une cérémonie de votre temple. Vous avez eu le temps de distinguer le regard déterminé de votre assassin, au-dessus du foulard qui lui masquait le visage, juste avant que celui-ci fasse feu avec le pistolet qu'il pointait vers vous."}, {"id": "haut_fonctionnaire", "name": "Haut fonctionnaire", "theme": "Le Beau Monde", "description": "Ministre, sénateur ou député, vous occupiez un poste à responsabilité au sein de l'appareil d'état. Issu de la prestigieuse École impériale d'administration ou de l'École polytechnique, vous mettiez votre vie au service du pouvoir, et espériez être anobli par l'Empereur. Vous veilliez à garder les faveurs de l'autorité tout en discréditant vos rivaux.", "acquis": [{"name": "BEAU MONDE (MILIEU)", "desc": "Vous faisiez partie du beau-monde et vous goûtiez le charme de ses plaisirs raffinés. On vous conviait dans de nombreux événements où vous côtoyiez la bonne société."}, {"name": "FRANC-MAÇONNERIE (MILIEU)", "desc": "Votre statut vous a valu d'être initié au sein d'une loge officielle et fidèle à l'Empereur où, en plus de vous imprégner de mysticisme judéo-chrétien, vous faisiez partie intégrante d'un large réseau d'entraide."}, {"name": "HAUTE ADMINISTRATION (MILIEU)", "desc": "Vous étiez un élément-clé de la machine d'état impériale dont vous connaissiez les rouages ainsi que les intervenants."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Une décoration impériale civile, un coûteux presse-papier, un bureau recouvert de dorures, des objets maçonniques.", "death": "Votre nom a fait la une des journaux lors d'un scandale, déshonorant ainsi votre famille, que vous pensiez à l'abri de tout. Rongé par la honte et l'humiliation, vous vous êtes tiré une balle de pistolet en plein cœur."}, {"id": "haut_grad", "name": "Haut gradé", "theme": "Le Beau Monde", "description": "Vous aviez derrière vous une solide carrière dans l'armée impériale. Vous avez certainement participé à plusieurs campagnes, en Europe et dans les colonies. L'armée, c'était votre vie, et votre loyauté à l'Empereur était inaltérable. Vos nombreuses médailles prouvaient d'ailleurs sa reconnaissance.", "acquis": [{"name": "ARMÉE (MILIEU)", "desc": "Vous avez fait votre carrière dans l'armée et vous avez atteint un grade élevé. Vous savez diriger les hommes, élaborer des stratégies et combattre."}, {"name": "BEAU MONDE (MILIEU)", "desc": "La gloire militaire vous a valu les honneurs de la haute société. Anobli, vous étiez, à Paris, régulièrement invité à la cour et dans les salons."}, {"name": "FRANC-MAÇONNERIE (MILIEU)", "desc": "Votre stature vous donnait un poids politique et faisait de vous une personne d'influence qui a intéressé une loge réputée, où vous avez été initié. Vous y apportiez votre regard et votre analyse sur les sujets de société et les idées à soumettre à l'Empereur."}], "choiceAcquis": [], "weapons": "Sabre, pistolet, revolver (calibre moyen).", "objects": "Des décorations militaires, un sabre d'apparat, un vieil uniforme de simple soldat abîmé, un vieux dessin des membres du régiment, un vestige de la plus grande bataille menée sur le terrain.", "death": "Le dirigeable à bord duquel vous vous trouviez s'est écrasé avant de rejoindre la base aérostatique des Flandres. Alors que le navire volant s'abîmait, en flammes, vers la terre ferme, votre esprit ne cessait de formuler diverses hypothèses quant à l'origine du sinistre : la malchance, les Prussiens, les Russes, les Anarchistes ?"}, {"id": "rentier", "name": "Rentier", "theme": "Le Beau Monde", "description": "Vous étiez l'héritier d'une famille noble, ancienne ou impériale. Vous aviez choisi de profiter de votre héritage en menant grand train, quitte à le dilapider. Vous goûtiez donc les plaisirs et les splendeurs de l'Europe des Aigles, vous vautrant dans le luxe, le champagne et les conquêtes. Vous voyagiez souvent pour découvrir le vaste monde, à moins que vous n'ayez consacré votre temps libre à préparer une terrible vengeance.", "acquis": [{"name": "BEAU MONDE (MILIEU)", "desc": "On vous conviait dans les réunions du « monde », les grandes réceptions, les salons, etc."}, {"name": "CULTURE", "desc": "Votre éducation, ainsi que vos voyages et votre temps libre vous ont permis d'acquérir une culture vaste et solide. Vous avez écumé les musées et visité de nombreux sites. Vous lisiez énormément et vous assistiez à toutes sortes de colloques."}, {"name": "GRANDE FAMILLE (MILIEU)", "desc": "Vous venez d'une famille prestigieuse dont l'arbre généalogique comporte de nombreuses ramifications, ce qui ne manquait pas de vous apporter quelques avantages, ainsi que des rivalités."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Un carnet de voyage, un recueil de poèmes, des lettres de conquêtes, des objets issus des voyages, un bijou de famille.", "death": "Vous avez croisé les mauvaises personnes lors d'une nuit de débauche, des « amis » qui vous emmenèrent de taverne en taverne, jusqu'à ce que vous soyez devenu si saoul que l'idée d'aller faire un tour dans une allée déserte vous parut normale. C'est là qu'ils vous laissèrent agoniser jusqu'à la mort, repartant avec tout ce que vous aviez de précieux sur vous."}]}, {"id": "la_science", "name": "La Science", "profiles": [{"id": "chercheur", "name": "Chercheur", "theme": "La Science", "description": "Vous étiez un chimiste, un biologiste, un astronome... un scientifique ! Vous consacriez votre vie à l'étude des phénomènes de votre spécialité. Votre siècle, celui de la science, porte aux nues l'intelligence et la curiosité et vous comptiez bien avoir votre part de gloire.", "acquis": [{"name": "CERCLE (MILIEU)", "desc": "Vous étiez affilié à l'un des cercles créés par une institution d'état, comme ceux de l'Institut de France, ou privée, comme ceux de la Scientia Magna. Vous y rencontriez régulièrement d'autres chercheurs et des scientifiques avec lesquels vous discutiez de vos découvertes et écoutiez les leurs. Ces rencontres étaient aussi l'occasion de chercher des subventions."}, {"name": "ENSEIGNEMENT (MILIEU)", "desc": "Une partie des subventions d'état que vous touchiez est conditionnée par votre participation à l'enseignement universitaire. Vous animiez donc des cours au sein de l'une des universités parisiennes ou du prestigieux Collège de France. Votre laboratoire se trouvait dans cet établissement ou dans le centre de recherche au sein duquel vous travailliez avec vos collaborateurs."}, {"name": "SCIENCES (MILIEU)", "desc": "En plus de vos longues études et de vos nombreuses expérimentations, vous aviez aussi intégré le cercle international des chercheurs, entretenant avec eux de nombreux échanges et soumettant, comme la plupart de vos pairs, vos résultats à la *Revue scientifique internationale*."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Un tableau noir couvert de notes à la craie, des fioles ou des jarres, des alambics, des machines d'observation, des mécanismes complexes, des animaux morts sur des tables de dissection...", "death": "Vous aviez déjà remarqué la disparition de certaines de vos notes. Un soir, alors que vous étiez retourné travailler tard au laboratoire, vous eûtes la surprise de voir qu'un intrus y était déjà. Celui-ci se jeta alors sur vous, vous poussant avec force avant de prendre la fuite. Malheureusement, votre chute vous propulsa, tempe en avant, vers le coin d'une table."}, {"id": "ing_nieur", "name": "Ingénieur", "theme": "La Science", "description": "Vous étiez un inventeur, à votre compte, ou pour celui d'une firme au sein de laquelle vous veilliez au renouvellement des machines perfectionnées qui composent le quotidien de l'ère industrielle. Vous aviez pour cela suivi des études poussées et vous considériez comme un maillon de la chaîne du progrès.", "acquis": [{"name": "CULTURE", "desc": "Pour envisager les techniques du futur, vous vous deviez d'être à jour sur l'ensemble des phénomènes actuels, vous lisiez une quantité impressionnante de journaux, de livres et d'essais *(texte partiellement masqué dans l'ouvrage)*."}, {"name": "INGÉNIERIE (MILIEU)", "desc": "Vous conceviez des machines qui révolutionnaient le monde moderne. Vous suiviez l'actualité des découvertes et des avancées technologiques et vous connaissez, au moins par leurs travaux, une bonne partie des inventeurs et découvreurs internationaux."}, {"name": "POLYTECHNIQUE (MILIEU)", "desc": "Vous êtes issus, comme beaucoup de vos confrères français, de la prestigieuse école polytechnique qui, en plus de vous donner un solide savoir-faire, vous a transmis les bases de la vie militaire et du maniement des armes, ainsi qu'une adhésion profonde aux idées saint-simoniennes."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Des plans et des notes, des croquis à foison, des maquettes, des mécanismes et des rouages.", "death": "Vous avez été tué dans un terrible accident, dans votre atelier ou sur une chaîne de montage, alors que vous procédiez au réglage d'une de vos machines. Une chute vous a précipité sous la presse de votre engin alors que celui-ci se remettait en route."}, {"id": "m_decin", "name": "Médecin", "theme": "La Science", "description": "Vous aviez longuement étudié le fonctionnement du corps humain lors de vos études à la Faculté des Sciences de la Sorbonne. Vous étiez peut-être spécialisé, en psychiatrie, en chirurgie, et vous partagiez votre temps entre votre cabinet et les hôpitaux. Vos objectifs pouvaient être d'entrer à l'Académie nationale de médecine, de soigner les démunis, d'enseigner, ou de participer aux enquêtes de la police en pratiquant des autopsies.", "acquis": [{"name": "CULTURE", "desc": "Vos longues études vous ont donné le goût de la lecture et de l'innovation. Vous possédez une bonne culture générale."}, {"name": "MÉDECINE", "desc": "Vous savez établir des diagnostics et préconiser des traitements et des remèdes. Selon votre spécialisation, vous êtes capable de pratiquer la chirurgie ou de mener des thérapies."}, {"name": "NOTABILITÉ (MILIEU)", "desc": "Votre activité faisait de vous un individu respecté et socialement actif dans votre quartier et au sein de la bourgeoisie."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Une table d'opération, une trousse de médecine, un divan d'examen, un stéthoscope, des seringues.", "death": "Entre les consultations au cabinet, les services à l'hôpital et les sorties mondaines, vous avez fini par vous épuiser. Vous aviez ignoré plusieurs alertes et omis de consulter un confrère, toujours est-il que votre cœur a cessé de battre un beau soir d'été."}, {"id": "n_o_scientifique", "name": "Néo-Scientifique", "theme": "La Science", "description": "Vous aviez franchi les limites de la science traditionnelle pour vous pencher sur les particularités de l'Éther et les miracles que celui-ci permet. Vous mettiez au point des machines merveilleuses ou des formules révolutionnaires et espériez bientôt convaincre la société de votre génie.", "acquis": [{"name": "GÉNIE", "desc": "Votre intellect supérieur a un constant besoin de se nourrir. Vous dévoriez livres, journaux et études. Vous vous intéressiez à tout. Votre culture est par conséquent supérieure à celle de bon nombre d'individus cultivés. Même vos moments de détente passaient par une stimulation intellectuelle. Vous pratiquiez avec talent les échecs, les jeux de cartes, etc."}, {"name": "SCIENTIA MAGNA (MILIEU)", "desc": "Vous étiez affilié à cette organisation scientifique qui a largement contribué à financer vos travaux. Vous étiez membre d'un cercle où vous rencontriez une partie des Néo-Scientifiques les plus prometteurs."}, {"name": "SCIENCES NOUVELLES", "desc": "Vous connaissez les théories liées à l'Éther, votre champ d'expertise vous permet de comprendre ou d'élaborer des projets complexes qui l'utilisent."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Un tableau noir recouvert d'opérations et de schémas complexes faits à la craie, une machine étrange, des fioles et des jarres, des piles électriques, des cadavres humains ou animaux disséqués, des arcs électriques, des rayons de livres, des piles de carnets de notes.", "death": "Vous veniez de mettre au point une invention de premier ordre, quelque chose d'absolument novateur. Alors que vous vous apprêtiez à entamer votre première véritable nuit de sommeil depuis des mois, un individu masqué s'introduisit chez vous, pointant sur vous son pistolet. « Le monde n'a nul besoin de votre sorcellerie », murmura-t-il avant d'ouvrir le feu."}]}, {"id": "la_boh_me", "name": "La Bohème", "profiles": [{"id": "artiste", "name": "Artiste", "theme": "La Bohème", "description": "Vous étiez un écrivain, doublé d'un poète. Ou bien un virtuose qui vivait pour la musique, composant à l'occasion... à moins qu'en plasticien accompli, vous ayez consacré votre vie à la pratique de la peinture ou de la sculpture. Toujours est-il que vous aviez dédié votre vie à l'art et étiez suffisamment talentueux pour pouvoir en vivre.", "acquis": [{"name": "BEAU MONDE (MILIEU)", "desc": "Votre succès vous avait ouvert la porte des salons. Vous avez pu connaître la gloire et la reconnaissance, à moins que les critiques ne vous aient mis à terre. Dans tous les cas, vous connaissez les amateurs d'art et ceux qui œuvrent à son commerce."}, {"name": "BOHÈME (MILIEU)", "desc": "Vous aviez choisi de mener une vie où l'argent n'est que secondaire et où l'amitié, l'amour et le plaisir ont la priorité. Originaux et débrayés, installés du côté des vignes de Montmartre ou de Pigalle, Belleville ou Ménilmontant, vos amis ressemblaient aux véritables Bohémiens qui demeurent hors des fortifications."}], "choiceAcquis": [{"name": "ARTS (POUR LES PLASTICIENS / MILIEU)", "desc": "En plus de produire des œuvres convaincantes, vous étiez connu et fréquentiez les cercles artistiques liés à la peinture, mais aussi à l'art en général."}, {"name": "LITTÉRATURE (POUR LES ÉCRIVAINS / MILIEU)", "desc": "Vous écrivez avec talent et vous connaissez les œuvres de vos prédécesseurs et contemporains. Vous fréquentiez ces derniers à l'occasion, dans les salons littéraires, et entreteniez avec certains d'entre eux une correspondance régulière."}, {"name": "SCÈNE (POUR LES MUSICIENS / MILIEU)", "desc": "Vous jouiez en public. Vous vous appliquiez à ravir l'attention des auditeurs. Vous saviez aussi accompagner d'autres artistes. Selon votre milieu social, vous vous produisiez au sein des cabarets des boulevards ou dans les halls et les opéras les plus prestigieux de l'Empire, en solo ou au sein d'un orchestre. Dans tous les cas, vous connaissez le milieu de la scène et ses intervenants."}], "weapons": "Canne.", "objects": "Un instrument, un chevalet de peintre, une blouse tachée, des sculptures inachevées, des carnets de notes, des feuillets, une pipe à opium, un verre d'absinthe.", "death": "Vous rentriez chez vous, un soir, après une balade nocturne dans les quartiers mal famés où vous puisiez votre inspiration, lorsque votre route croisa celle de trois marauds aux intentions peu louables. Malgré les moulinets de votre canne, vos agresseurs parvinrent à vous neutraliser, vous enfonçant leurs lames dans l'estomac."}, {"id": "grisette", "name": "Grisette", "theme": "La Bohème", "description": "Vous faisiez partie de la classe ouvrière. Peut-être étiez-vous montée de la campagne à Paris, ou vos parents vous avaient-ils directement placée auprès d'un employeur. Vous travailliez dans une fabrique ou un grand magasin, ce qui vous conférait une certaine autonomie. Jeune, célibataire et sans enfant, vous profitiez de votre salaire pour vous amuser le soir en fréquentant les bals et les cabarets, curieuse de tout et de chacun...", "acquis": [{"name": "BOHÈME (MILIEU)", "desc": "Vous fréquentiez la faune des quartiers bohème que vous retrouviez le soir."}, {"name": "FABRIQUE OU GRAND MAGASIN (MILIEU)", "desc": "Vous passiez vos journées à travailler dur. Vous étiez entourée de nombreux collègues et connaissiez les luttes d'influences qui avaient cours dans votre cadre professionnel."}, {"name": "RÉPARTIE", "desc": "Vous aviez très tôt appris à répondre aux remarques des culs-bénits à qui votre indépendance déplaisait. Vous étiez également à l'aise en public, conversant avec la faune des cafés, des bals et des cabarets. Avec les hommes, vous n'étiez ni prude ni facile. Vous saviez, en quelques mots, attirer celui qui vous plaisait et envoyer balader les gommeux."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Un verre d'alcool, une robe modeste mais belle, des foulards, des lettres d'amour, des pièces d'usine ou des articles de magasin.", "death": "Ce garçon était si beau et si prévenant, plus que ceux du quartier. Il était allé lui-même chercher votre absinthe au comptoir, puis rapidement, votre tête s'était mise à tourner et un voile noir s'était abattu sur vous. À votre réveil, vous étiez sanglée à une table de dissection et vos organes internes avaient été mis à jour. À nouveau, vos sens vous abandonnaient, pour de bon cette fois-ci."}, {"id": "joueur_professionnel", "name": "Joueur professionnel", "theme": "La Bohème", "description": "Vous hantiez les cercles de jeu et les casinos, on vous voyait à toutes les courses de l'Hippodrome de Longchamp, et vous gagniez, en misant et pariant, des fortunes. Que vous étiez, à tout moment, susceptible de perdre. Toujours est-il que le risque était votre moteur, et le jeu, votre vie.", "acquis": [{"name": "BAGOUT", "desc": "Vous savez impressionner les gens qui vous entourent, en vous retranchant derrière le personnage flamboyant que vous vous êtes composé. Vous êtes aussi capable, à l'inverse, de paraître plus inoffensif que vous ne l'êtes."}, {"name": "JEU (MILIEU)", "desc": "Vous connaissez la plupart des jeux de salon et vous excellez dans leur pratique. Vous êtes aussi capable de tricher. Votre activité vous faisait fréquenter de nombreux cercles et vous vous y étiez fait quelques relations et rivaux."}, {"name": "USURE (MILIEU)", "desc": "Vous vous étiez constitué un réseau de relations fortunées auprès desquelles vous empruntiez pour continuer à jouer malgré vos dettes. Vous saviez que la fréquence de vos remboursements conditionnait le comportement de vos débiteurs et que les plus impatients d'entre eux pouvaient s'avérer dangereux."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Un paquet de cartes, des dés, de l'argent, une roulette, un flacon d'alcool, des cigares.", "death": "Vous avez perdu, très gros, et pour pouvoir vous refaire, vous avez rejoué, en misant très gros, encore, puis vous êtes allé de déveine en déveine jusqu'à réaliser que vous étiez perdu. Non seulement vous deviez des sommes astronomiques à vos adversaires, mais celles-ci s'ajoutaient encore aux dettes que vous aviez accumulées ces derniers mois. Vous saviez que vous n'aviez que peu de temps pour payer, alors vous avez misé le tout pour le tout et vous avez pris part à un jeu venu, dit-on, de l'armée russe. Un jeu mortel."}, {"id": "journaliste", "name": "Journaliste", "theme": "La Bohème", "description": "Vous travailliez pour la presse officielle, au sein du *Moniteur Universel*, ou étiez l'une des plumes des innombrables journaux indépendants autorisés dès 1864, à moins que vous n'ayez été employé par une agence de presse. Vous étiez à l'affût du scoop et, en l'attendant, rédigiez des articles de fond ou brodiez autour des faits divers les plus sordides.", "acquis": [{"name": "INFLUENCE", "desc": "Vous étiez capable, par l'un de vos articles, d'influencer l'opinion publique. Vous pouviez flatter ou défaire la réputation de n'importe qui. Il en allait de même pour une œuvre artistique ou une manœuvre politique."}, {"name": "INVESTIGATION", "desc": "Vous connaissez certaines techniques, comme la filature, ou l'interrogation de témoins, qui vous permettaient de mener l'enquête ou d'obtenir, incognito, des avis utiles."}, {"name": "MILIEU SPÉCIFIQUE", "desc": "Selon votre spécialité, vous connaissez les habitudes et les intervenants d'un milieu spécifique (politique, arts, sports, police, crime, etc.) et vous aviez noué des liens plus ou moins étroits avec eux pour pouvoir obtenir vos informations."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Des feuillets d'articles, des pages de journal, des reproductions de gravures d'actualité, une plume et un encrier.", "death": "Alors que vous travailliez sur plusieurs sujets sensibles et aviez mis à jour un scandale concernant un haut fonctionnaire, on vous a retrouvé suicidé chez vous, pendu, une lettre posée au sol. Une lettre particulièrement mal rédigée..."}, {"id": "mage", "name": "Mage", "theme": "La Bohème", "description": "Après avoir hésité entre plusieurs carrières, vous aviez saisi l'opportunité qu'offrait la mode de l'occultisme pour faire de la magie votre activité. Vous vous appliquiez à en percer les mystères, l'étudiant sans relâche et écrivant des essais à son sujet. Malgré l'interdit moral que vous vous étiez vous-même imposé, il vous arrivait de pratiquer certains rituels bienveillants, pour vous et ceux qui vous sollicitaient.", "acquis": [{"name": "BEAU MONDE (MILIEU)", "desc": "Vous étiez un objet de curiosité pour la bonne société qui prêtait attention à vos avis et prédictions. Vous étiez devenu une figure reconnaissable de plusieurs salons."}, {"name": "COMÉDIE", "desc": "Pour imposer votre rôle de mage auprès d'une société plutôt rationnelle, il vous a fallu prendre à contre-pied ses codes. Vous vous appliquiez à entretenir les apparences d'un personnage mystérieux, imprégné de culture exotique, que vous aviez composé de toutes pièces."}, {"name": "ROSE-CROIX (MILIEU)", "desc": "Votre soif de connaissance ésotérique vous a fait intégrer un ou plusieurs cercles hermétiques se réclamant de la Rose-Croix. Vous y avez appris beaucoup au sujet de la magie et de ses rituels."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Un crâne humain, des tomes ésotériques, un autel païen, des lauriers, un bâton, des cierges, un médaillon occulte, de l'encens.", "death": "Vous avez contracté un mal étrange qu'aucun médecin n'a pu diagnostiquer. Votre santé a décru en quelques semaines à peine. À la fin, vous étiez persuadé qu'un concurrent vous avait jeté une malédiction, mais il était déjà trop tard ! Aucun de vos contre-sorts ne vous tira d'affaire."}, {"id": "spirite", "name": "Spirite", "theme": "La Bohème", "description": "Vous aviez fait votre place dans la société parisienne en organisant des séances de spiritisme où vous teniez le premier rôle. Lorsque les Esprits ne se manifestaient pas, vous utilisiez d'ingénieux artifices de théâtre pour simuler leur intervention. De nombreux notables faisaient appel à vous pour contacter leurs proches défunts et vous demandaient conseil.", "acquis": [{"name": "CERCLE SPIRITE (MILIEU)", "desc": "Vous étiez rattaché à l'un des cercles de la Société Spirite, peut-être avez-vous été publié dans la *Revue Spirite*."}, {"name": "COMÉDIE", "desc": "Peut-être possédiez-vous un véritable don occulte, mais dans tous les cas, vous soigniez votre mise en scène et vous vous étiez confectionné un rôle mystérieux."}, {"name": "SALONS (MILIEU)", "desc": "Vous étiez invité dans les salons de la Haute Société sans en faire vraiment partie."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Un guéridon, une planche Oui-Ja, un médaillon ésotérique, une mantille, un pendule.", "death": "Vous avez invoqué le mauvais Esprit ! Celui qui s'est manifesté n'était visiblement pas la jeune femme phtisique que vous souhaitiez contacter. Dans un grand fracas, tous les meubles du salon où vous receviez se sont animés un par un, jusqu'au vaisselier d'où s'envola le couteau qui vous ôta la vie."}]}, {"id": "la_religion", "name": "La Religion", "profiles": [{"id": "pr_tre", "name": "Prêtre", "theme": "La Religion", "description": "Vous étiez ministre de l'un des cultes traditionnels de l'Empire, que celui-ci soit catholique, protestant, « israélite » ou « mahométan ». Peut-être faisiez-vous partie d'une religion nouvelle, comme l'Église du Carmel Éliaque ou d'une résurgence d'un culte ancien dédié à un panthéon ou à un dieu païen... Dans tous les cas, vous officiiez dans le cadre de la liberté de culte de 1864 et aviez probablement la responsabilité d'un lieu au sein duquel vous rendiez hommage à votre divinité au nom de vos fidèles.", "acquis": [{"name": "ORDRE, CONSISTOIRE (MILIEU)", "desc": "Vous faisiez partie de l'une des organisations religieuses de l'Empire. Vous dépendiez d'une autorité officielle et en connaissez les membres. Vous aviez la responsabilité d'une communauté et des fidèles qui la composent."}, {"name": "PRÊCHE", "desc": "Votre rôle exigeait de vous que vous puissiez influencer vos ouailles pour les guider sur le chemin de la foi. Vous savez impressionner, motiver ou réconforter les gens."}, {"name": "THÉOLOGIE", "desc": "Vous avez dû étudier longuement les textes fondateurs de votre religion avant de devenir prêtre. Votre curiosité a pu vous pousser à étudier ceux des autres cultes."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Un symbole religieux (médaillon en forme de croix, étoile...), des objets de culte (livre sacré, osties, calice, encensoir, chapelet, candélabre, phylactères, châle de prière, sceptre, tapis de prière...), une statue religieuse ou une idole, un livre de prière, un autel, des cloches...", "death": "Si la liberté de culte impériale a apporté la diversité au sein de l'Empire, elle a aussi exacerbé les rivalités et les conflits. Vous avez péri dans un attentat perpétré dans votre lieu de culte. La machine infernale a emporté plusieurs fidèles avec vous. Qui était à l'origine de la bombe, un culte rival ? Les anarchistes anticléricaux ? Un groupe haineux ?"}, {"id": "saint_simonien", "name": "Saint-simonien", "theme": "La Religion", "description": "Votre foi n'était pas placée dans le divin, mais dans la science. Vous croyiez que l'humanité devait s'adapter à l'ère industrielle en confiant son destin à l'élite scientifique et industrielle : ce n'était qu'en étant productive et récompensée pour cela que l'humanité pouvait accéder au bonheur. Vous faisiez partie d'un phalanstère où vous pratiquiez votre foi en exerçant votre travail, modeste abeille au sein de la ruche.", "acquis": [{"name": "INGÉNIERIE OU SCIENCES OU SAVOIR-FAIRE", "desc": "Selon vos capacités, vous aviez trouvé au sein du phalanstère un environnement propice à l'exercice de votre spécialité. Vos travaux et leur qualité vous avaient permis de garder un lien avec le monde extérieur."}, {"name": "PHALANSTÈRE (MILIEU)", "desc": "Vous étiez membre d'un phalanstère et en connaissez le Père ou la Mère, ainsi que la plupart des frères et sœurs qui y demeurent."}, {"name": "SOCIOLOGIE", "desc": "Le Nouveau Christianisme et les phalanstères sont en fait composés de différents courants de pensée utopistes que vous connaissez et savez décrypter, quel que soit celui auquel vous apparteniez."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Une médaille saint-simonienne, une longue table de repas collectif, des outils de travail.", "death": "On vous a retrouvé mort dans le puits central du phalanstère, le crâne fracassé. Vous ne vous souvenez ni des circonstances ni de l'auteur de votre mort, vous savez juste que vos travaux intéressaient au plus haut point un riche intervenant de « l'extérieur » et auraient permis à la communauté d'engranger d'importantes sommes d'argent."}]}, {"id": "le_peuple", "name": "Le Peuple", "profiles": [{"id": "artisan", "name": "Artisan", "theme": "Le Peuple", "description": "Vous travailliez de vos mains dans un domaine spécialisé, peut-être étiez-vous couturier, ébéniste, charpentier, tailleur de pierre, horloger, bijoutier, parfumeur, ferronnier... Vous étiez votre propre patron ou travailliez pour le compte d'un bourgeois. Vous résistiez péniblement à l'essor de l'industrie et du commerce de masse en mettant en avant votre expertise.", "acquis": [{"name": "COMPAGNONS DU DEVOIR (MILIEU)", "desc": "Vous avez appris votre métier au sein des communautés du Tour de France, passant de ville en ville pour acquérir les meilleures techniques. Votre passage du stade d'apprenti à celui d'aspirant puis de compagnon s'est fait dans le cadre de rites initiatiques et a culminé par la réalisation d'un chef-d'œuvre. Peut-être aviez-vous la charge d'un ou de plusieurs apprentis ou aspirants."}, {"name": "NÉGOCIATION", "desc": "Vous avez appris à négocier, que ce soit pour acheter vos matériaux à un prix avantageux ou pour défendre vos propres tarifs."}, {"name": "SAVOIR-FAIRE", "desc": "Votre activité exigeait de vous une expertise et une application constante qui attirait votre clientèle."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Des outils, un établi, une tenue de compagnon du devoir.", "death": "Votre métier exigeait l'utilisation d'acide, d'acétone, de vernis ou générait de la poussière... C'est précisément l'une de ces substances à laquelle vous avez été exposé des années qui, petit à petit, a usé votre santé. Après la réalisation d'une commande particulièrement exigeante, vous avez rendu l'âme, crachant un peu plus de sang qu'à l'habitude..."}, {"id": "camelot", "name": "Camelot", "theme": "Le Peuple", "description": "Vous arpentiez les rues des bas quartiers, à traîner votre camelote, posant votre étal dès que la foule se pressait à la sortie des théâtres du boulevard du Temple ou près du Châtelet. Votre vie était juste un cran au-dessus de la misère, modeste et rude...", "acquis": [{"name": "BAS-FONDS (MILIEU)", "desc": "Vous connaissez les milieux les plus misérables de la capitale, ainsi que leurs acteurs. Vous savez où fouiller pour trouver des objets à retaper et à vendre. Vous connaissez les coins à éviter et ceux où s'abriter un moment."}, {"name": "FORCE", "desc": "Pour capter vos clients, vous deviez chaque jour déplacer votre étal d'un point de la capitale à un autre. Ces efforts constants avaient développé votre force."}, {"name": "HÂBLEUR", "desc": "Pour vendre votre camelote, vous avez appris à en exagérer largement les qualités. Vous avez gardé cette habitude et êtes capable de fabuler et de tout vanter, y compris vous-même."}], "choiceAcquis": [], "weapons": "Couteau.", "objects": "Un étal, des marchandises, un bout de rue pavée.", "death": "Travailler dans la rue, par tous les temps, a mis à mal votre santé. Vous avez traîné une pneumonie quelques jours avant de vous effondrer sur votre étal, au plein milieu de votre harangue."}, {"id": "clochard", "name": "Clochard", "theme": "Le Peuple", "description": "Vous viviez dans la rue, cherchant à oublier votre vie d'avant. Vous dormiez sous les ponts, mendiant pour survivre, vous voliez aussi, un peu...", "acquis": [{"name": "BAGARRE", "desc": "Dans la rue, vous avez appris à vous faire respecter, à coups de poing, afin de ne pas vous faire dépouiller du peu que vous aviez."}, {"name": "BAS-FONDS (MILIEU)", "desc": "Vous erriez dans les quartiers les plus pauvres de la ville, en quête d'endroits où dormir, à l'écart des sergents de ville. Vous connaissez les pauvres hères qui y partageaient le même sort que vous, ainsi que les dangers qui y résident."}, {"name": "BOISSON", "desc": "La boisson vous permettait de vous réchauffer alors que vous passiez vos nuits à la rue, et il vous en fallait beaucoup pour être ivre."}], "choiceAcquis": [], "weapons": "Bâton.", "objects": "Le dessous d'un pont, une bouteille vide, une vieille gamelle, un chapeau informe, une paire de vieilles chaussures trouées.", "death": "Vous avez pris, un soir où vous n'aviez pas bu, la décision d'en finir avec la vie de misère que vous meniez. Vous souvenant de votre passé, de vos erreurs ou des injustices que vous aviez subies, vous vous êtes avancé depuis le quai où vous aviez élu domicile jusqu'aux eaux noires de la Seine, vous y laissant couler."}, {"id": "fille_de_joie", "name": "Fille de joie", "theme": "Le Peuple", "description": "Vous aviez passé le plus clair de votre existence au sein d'une maison close à satisfaire les clients de l'établissement, espérant pouvoir un jour racheter votre dette à la maquerelle et retrouver votre liberté. À moins que l'un de vos habitués ne s'en charge après que vous l'ayez conquis.", "acquis": [{"name": "CONFIDENTE", "desc": "Vous avez appris à écouter et à faire parler vos habitués qui se confiaient à vous, révélant parfois de surprenants secrets."}, {"name": "DEMI-MONDE (MILIEU)", "desc": "Vous connaissiez le personnel, les filles et les clients de votre bordel, vous êtes aussi familière des codes tacites et de la législation qui entourent ce genre d'endroits."}, {"name": "MALFRATS (MILIEU)", "desc": "Les affaires du bordel ne tourneraient pas sans quelques hommes en marge de la loi capables de ramener des filles ou de remettre à leur place les mauvais clients et la concurrence. Ces individus étaient vos contacts au sein du crime."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Des flacons de parfum, du maquillage bon marché, des draps, quelques francs, les barreaux d'un lit, un miroir.", "death": "Vous faisiez commerce avec l'un de vos clients, lorsque celui-ci, au milieu de l'acte, vous a déclaré son amour, ce qui vous a provoqué un fou rire. Le client, se sentant humilié, a réagi avec violence, vous étranglant de ses grosses mains."}, {"id": "gamin", "name": "Gamin", "theme": "Le Peuple", "description": "Vous étiez un enfant, mais vous étiez depuis longtemps débarrassé de votre candeur. Vous viviez dans la rue avec d'autres gamins, survivant comme vous le pouviez dans les pires quartiers de la capitale.", "acquis": [{"name": "BAS-FONDS (MILIEU)", "desc": "Vous évoluiez dans un milieu misérable où la survie est difficile. Vous avez appris que la confiance se méritait et que la méfiance était votre meilleure alliée. Vous connaissez quelques refuges où avoir un peu de pain au coin du feu."}, {"name": "DISCRÉTION", "desc": "Vous avez appris à vous rendre invisible au milieu de la foule, à vous cacher pour échapper aux sergents."}, {"name": "VOL", "desc": "Pour survivre, il faut parfois enfreindre la loi et se servir sur les étals ou dans les poches des passants."}], "choiceAcquis": [], "weapons": "Lance-pierre.", "objects": "Quelques centimes, des boutons de vêtements, une gamelle, des cailloux.", "death": "Vous avez été témoin de quelque chose que vous n'auriez pas dû voir : la mise à mort d'un mauvais payeur par le caïd du quartier et ses hommes de main. Stupéfait, vous avez laissé échapper un cri et avez été surpris. Le soir même, votre corps rejoignait les fonds boueux de la Seine en compagnie de celui du débiteur."}, {"id": "marlou", "name": "Marlou", "theme": "Le Peuple", "description": "Vous étiez un gars du peuple qui s'est souvent retrouvé du mauvais côté de la loi. Sans être un apache (cf. page 106) pour autant, vous oscilliez entre les petits boulots et la délinquance, entre cambriolages et règlements de comptes. Vous rendiez, au besoin, quelques services à la tenancière de la maison close du coin, y passant quelques soirs par semaine pour veiller à la sécurité des filles.", "acquis": [{"name": "BAGARRE", "desc": "Vous ne rechignez pas à faire appel à votre force brute pour régler vos problèmes."}, {"name": "BAS-FONDS (MILIEU)", "desc": "Vous venez d'un des quartiers les plus pauvres de la capitale. Vous en connaissez les principaux personnages ainsi que les codes sociaux qui le régissent."}, {"name": "PÈGRE (MILIEU)", "desc": "Il vous arrivait d'avoir à traiter avec les bordels et divers individus mal famés, proches de la pègre, pour donner des raclées aux mauvais payeurs et participer à quelques coups."}], "choiceAcquis": [], "weapons": "Couteau, poing américain.", "objects": "Des cigarettes bon marché, un flacon d'eau de Cologne, des taches de sang.", "death": "Vous aviez été dénoncé par vos complices comme étant la tête pensante de votre groupe informel. Vous avez fui avant d'être rattrapé par les sergents de ville sur un pont, près de l'Île Saint-Louis. Alors que l'un des sergents vous menottait, vous êtes parvenu à le prendre en otage. Privé de toute issue, vous vous êtes jeté avec lui dans les eaux glacées de la Seine."}, {"id": "m_canicien", "name": "Mécanicien", "theme": "Le Peuple", "description": "Vous étiez un modeste spécialiste des machines et adoriez comprendre leur fonctionnement. Vous travailliez au sein d'une usine ou d'un atelier à moins que vous ayez été employé auprès de la garde aérienne ou des services municipaux, notamment pour la maintenance et l'entretien de leurs véhicules : trams, omnibus, ailes volantes, ballons aériens, automobiles, ou des machines utilisées par la ville : ascenseurs, escaliers mécaniques, funiculaires, écluses, ponts levants, etc. Dans tous les cas, sans vous et vos semblables, aucune des innovations de l'ère industrielle ne pourrait résister à l'épreuve du temps.", "acquis": [{"name": "ATELIER (MILIEU)", "desc": "Vous travailliez avec des collaborateurs au sein d'un atelier indépendant ou intégré à une usine, un service municipal ou une caserne. Votre atelier était peut-être dirigé par un ingénieur."}, {"name": "MACHINES", "desc": "Vous avez une connaissance poussée des machines et de leur fonctionnement. Vous êtes capable de les faire fonctionner et de les réparer."}, {"name": "SYNDICAT (MILIEU)", "desc": "Pour parer aux cadences que vos employeurs vous imposaient à vous et vos camarades, vous aviez rejoint un syndicat. Si le bras de fer avec l'autorité n'était pas sans casse, nul parmi vous n'hésitait à faire le coup de poing face aux sergents ou aux briseurs de grèves."}], "choiceAcquis": [], "weapons": "Aucune.", "objects": "Une caisse à outils, des taches d'huile, un moteur.", "death": "Vous aviez constaté que plusieurs pièces des engins dont vous vous occupiez semblaient avoir été sabotées et comptiez en dire un mot à votre employeur lorsque quelqu'un, tard un soir dans l'atelier, vous asséna un coup de clé à molette derrière le crâne, vous le fendant grièvement par la même occasion."}]}, {"id": "le_crime", "name": "Le Crime", "profiles": [{"id": "apache", "name": "Apache", "theme": "Le Crime", "description": "Vous faisiez partie d'une bande de voyous qui faisait sa loi dans les faubourgs et les quartiers populaires de la capitale. Reprenant à votre compte le nom de la tribu indienne, vous viviez en marge de la société établie, selon les codes de votre bande qui vous inspirait une loyauté totale. Votre temps était employé à participer à tous types de coups tordus, à affronter les bandes rivales ou les sergents de ville. Cependant, la vie d'apache, c'était aussi les bals endiablés et les amours libres avec les filles de la bande.", "acquis": [{"name": "BANDE (MILIEU)", "desc": "Vous faisiez partie d'une bande d'une vingtaine de personnes avec ses codes et ses habitudes. Vous y avez appris à vous battre contre les bandes rivales, à être solidaire des vôtres, ainsi qu'à manier les armes des apaches."}, {"name": "BAS-FONDS (MILIEU)", "desc": "Vous êtes issu des milieux les plus pauvres de la capitale, près des fortifications. Vous saviez vous y repérer et en connaissiez les habitants et les codes tacites."}, {"name": "PÈGRE (MILIEU)", "desc": "Il vous arrivait de frayer avec des individus louches qui vous engageaient, vous et votre bande, pour faire des coups de force. C'est aussi parfois du sein de la pègre que jaillissaient de nouveaux ennemis, gênés par l'importance que votre groupe prenait et par le chaos qu'il engendrait."}], "choiceAcquis": [], "weapons": "Couteau, casse-tête, hache, poing américain.", "objects": "Des traces de sang, des armes, une boîte de cire de coiffure, un instrument de musique cassé (accordéon, musette).", "death": "Le mauvais vin et le son de la musette du bal des bougnats à la Bastille vous ont fait tourner la tête, vous rendant agressif. Manque de chance, c'est exactement ce qu'attendaient les trois gars de la bande d'en face qui, en vous lançant des sobriquets désobligeants, vous détournèrent de votre cavalière. Quelques minutes après, le bal avait tourné à la foire d'empoigne et c'est un coup de matraque au moment de la charge des sergents de ville qui vous cloua définitivement au sol."}, {"id": "for_at_vad", "name": "Forçat évadé", "theme": "Le Crime", "description": "Vous aviez commis un crime ou aviez été condamné à tort. Dans tous les cas, vous avez fini au bagne (à Toulon, en Algérie ou en Guyane). Puis, poussé par le désir de vengeance ou la soif de liberté, vous étiez parvenu à vous échapper et à regagner la capitale. Vous erriez dans les bas-fonds, espérant ne pas être découvert...", "acquis": [{"name": "DÉGUISEMENT", "desc": "Pour échapper à l'œil de la police, vous aviez appris à vous grimer, même avec peu de ressources."}, {"name": "FORCE BRUTE", "desc": "Les travaux forcés avaient fait de vous un individu musclé et endurant. Vos mains calleuses étaient capables de soulever des poids importants."}, {"name": "INTIMIDATION", "desc": "Vous aviez appris à vous imposer au bagne tout en évitant les affrontements directs. Votre allure, ainsi que les traits marqués de votre visage, tenaient en respect vos interlocuteurs les plus sensés."}], "choiceAcquis": [], "weapons": "Couteau.", "objects": "Un boulet et une chaîne, une masse, des blocs de pierre.", "death": "Vous vous êtes retrouvé pris entre deux barricades lors d'émeutes sur les boulevards. Alors que vous cherchiez à échapper à l'agitation générale, vous avez été pris en chasse par un inspecteur de police qui semblait vous reconnaître. Lorsque la garde aérienne intervint pour disperser les émeutiers, vous aviez, tous les deux, été pris par un mouvement de foule. Plaqué au sol et piétiné, vous alliez vous relever lorsqu'une balle tirée depuis une aile volante vint vous faucher."}, {"id": "g_nie_du_crime", "name": "Génie du crime", "theme": "Le Crime", "description": "Vous passiez, aux yeux de tous, pour un riche notable issu du beau-monde, mais vous étiez, en réalité, à la tête d'un réseau criminel de grande envergure. Alimentée par votre fortune personnelle, cette organisation vous enrichissait en retour. L'argent n'était toutefois pas votre motivation première. C'était le pouvoir.", "acquis": [{"name": "BEAU MONDE (MILIEU)", "desc": "Vous entreteniez depuis toujours une façade respectable qui vous valait les faveurs du monde. Vous ne manquiez que rarement les événements et les réceptions qui vous permettaient de suivre l'actualité de vos complices involontaires ou de vos victimes."}, {"name": "MANIPULATION", "desc": "Que ce soit pour tenir vos hommes ou pour tromper votre entourage, vous aviez appris à entretenir votre image et votre emprise sur les autres. Vous suggériez beaucoup plus sur vous que vous n'en révéliez. Vous vous appliquiez à tout savoir sur les autres, de manière à connaître les ficelles à tirer pour obtenir d'eux ce que vous souhaitiez."}, {"name": "PÈGRE (MILIEU)", "desc": "Vous étiez à la tête d'une organisation criminelle efficace et dangereuse qui recrutait dans toutes les classes sociales. Votre succès vous valait aussi de nombreux ennemis auxquels vous échappiez en conservant votre identité secrète."}], "choiceAcquis": [], "weapons": "Canne-épée, revolver léger.", "objects": "Un jeu de casse-tête ou un jeu d'échecs, un petit coffre ouvragé, une paire de jumelles d'opéra, une paire de gants de cuir.", "death": "Après avoir ruiné la réputation d'un attaché ministériel en donnant de fausses informations à un journaliste, vous vous apprêtiez à soustraire leur fortune à ses héritiers en usant d'un notaire peu scrupuleux que vous aviez corrompu. Une fois éliminé le détective qui reniflait d'un peu trop près vos affaires, vous vous apprêtiez à tirer les marrons du feu. L'incendie du théâtre où vous vous détendiez un soir mit un terme à vos plans machiavéliques."}, {"id": "petit_crev", "name": "Petit crevé", "theme": "Le Crime", "description": "Dandy malsain aux tenues excentriques et au teint blafard, vous gravitiez dans les milieux interlopes de la capitale, figure inquiétante du demi-monde. Opiomane, proxénète, revendeur de substances diverses, vous n'aviez peur ni de donner, ni de recevoir la mort, figure omniprésente de votre romantisme morbide.", "acquis": [{"name": "CABARETS (MILIEU)", "desc": "Que ce soit pour vous distraire ou pour les affaires, vous fréquentiez assidûment les cabarets parisiens. Vous y aviez noué tous types de relations. Votre silhouette n'y passait, en général, pas inaperçue."}, {"name": "PÈGRE (MILIEU)", "desc": "Vous fréquentiez toutes les strates du monde criminel. Vous saviez qui contacter pour trouver quoi. Vous aviez sans doute des dettes auprès de certains de ses membres tout comme d'autres en avaient auprès de vous."}, {"name": "SÉDUCTION", "desc": "Votre élégance toute particulière et votre comportement faisaient de vous un séducteur inattendu mais efficace. Vous dégagiez une aura de décadence et d'exquise perversion qui troublait les femmes, et parfois les hommes, souvent à leur corps défendant."}], "choiceAcquis": [], "weapons": "Canne-épée, poivrière.", "objects": "Des tenues de dandy, du maquillage et de la poudre de coiffure, quelques billets, une pipe à opium, de la cocaïne.", "death": "Vous avez contracté la syphilis en couchant avec l'une des filles qui travaillait pour vous. Petit à petit, votre santé, ainsi que votre apparence, s'étaient détériorées. La poudre de riz dont vous recouvriez votre visage par goût vous servait alors à dissimuler les traces de la maladie, puis ses symptômes vous rendirent de plus en plus irritable, paranoïaque, jusqu'à ce que votre entourage ne pût plus vous souffrir. Quelqu'un, après que vous vous êtes montré détestable lors d'une fête, finit par vous pousser du haut des escaliers du cabaret."}, {"id": "tire_laine", "name": "Tire-laine", "theme": "Le Crime", "description": "Vous étiez un voleur, mais un voleur habile... Vous aviez appris à prendre directement sur vos victimes, sans qu'elles s'en aperçoivent, de quoi vous nourrir, survivre et conserver les dehors d'un gentilhomme.", "acquis": [{"name": "BAS-FONDS (MILIEU)", "desc": "Vos origines, extrêmement modestes, ainsi que vos fréquentations, vous ont amené à connaître les pires quartiers de la capitale, leurs lieux de rencontres et leurs occupants."}, {"name": "NÉGOCIATION", "desc": "Vous revendiez vos butins aux monts-de-piété et deviez négocier avec acharnement pour en tirer des sommes acceptables."}, {"name": "VOL (MILIEU)", "desc": "Pickpocket, vous connaissiez les techniques les plus discrètes pour soulager vos victimes de leur argent ou forcer des serrures. Vous aviez acquis votre savoir d'autres voleurs, plus aguerris, qui prélevaient une part sur vos butins. Vous vous étiez vu attribuer un territoire de chasse bien spécifique et, pour vous reconnaître les uns les autres, aviez appris l'argot des voleurs."}], "choiceAcquis": [], "weapons": "Couteau.", "objects": "Une petite caisse de métal, un mannequin d'entraînement muni de clochettes, une table de banquet recouverte de mets de luxe (à laquelle vous n'avez jamais eu accès), un crochet de serrurier.", "death": "Un nouveau tire-laine s'était invité sur votre territoire et vous aviez décidé de lui en toucher deux mots. Le bonhomme, un Italien peu avenant, vous reçut à coups de couteau."}]}], "qualities": [{"id": "courage", "name": "Courage", "defect": "Imprudence", "desc": "Prise de risque, volonté, défense et résistance aux intimidations."}, {"id": "intellect", "name": "Intellect", "defect": "Froideur", "desc": "Intelligence innée, réflexion, apprentissage et compréhension."}, {"id": "sensibilite", "name": "Sensibilité", "defect": "Superstition", "desc": "Force créatrice, activités artistiques, inspiration et sentiments."}, {"id": "autorite", "name": "Autorité", "defect": "Intolérance", "desc": "Usage d'autorité, sanction, punition et affrontement."}, {"id": "serenite", "name": "Sérénité", "defect": "Indifférence", "desc": "Détachement émotionnel, endurance, résistance et discrétion."}, {"id": "ouverture", "name": "Ouverture", "defect": "Jalousie", "desc": "Empathie, compréhension d'autrui, rassurer et faire se confier."}, {"id": "savoir", "name": "Savoir", "defect": "Orgueil", "desc": "Connaissances théoriques et culture générale (ou spécialisée via acquis)."}, {"id": "charisme", "name": "Charisme", "defect": "Manipulation", "desc": "Convaincre, séduire ou motiver autrui."}, {"id": "attention", "name": "Attention", "defect": "Manie", "desc": "Écouter, observer ou se focaliser sur ses sensations."}, {"id": "coordination", "name": "Coordination", "defect": "Avidité", "desc": "Aisance physique, gestes précis, réparation, sport ou équitation."}], "aspects": [{"id": "neshama", "name": "Neshama", "label": "Raison", "desc": "Percevoir ou transmettre des informations et des pensées construites, claires et concrètes."}, {"id": "rouah", "name": "Roua'h", "label": "Intuition", "desc": "Percevoir ou formuler des impressions, émotions, sentiments, pressentiments et foi."}, {"id": "nefesh", "name": "Nefesh", "label": "Action", "desc": "Lien au monde physique, aux sensations et à l'usage du corps."}], "routines": {"neshama": ["Lorsque l'une de vos hypothèses sur l'intrigue en cours se vérifie.", "En consacrant une scène à expliquer votre projet, votre foi ou votre idéologie à un nouvel interlocuteur.", "En assistant à une conférence ou un colloque.", "En jouant à un jeu de réflexion ou de stratégie (échecs, poker...).", "En recueillant un témoignage intéressant sur un sujet qui vous passionne.", "En arrivant à vendre un article que vous avez écrit.", "En passant une scène à faire des recherches (bibliothèque, musée).", "En passant une scène à observer un sujet d'études.", "En convainquant un PNJ de faire quelque chose dans votre intérêt (quitte à le manipuler).", "En passant une scène à lire un nouveau livre.", "En réussissant à modifier l'opinion d'un PNJ grâce à des arguments objectifs.", "Dès que vous essayez d'établir le profil d'un PNJ avant qu'il se soit complètement présenté."], "rouah": ["Dès que l'on croit l'un de vos mensonges.", "Dès que vous vous mettez en situation de risque mais que vous réussissez.", "En exprimant des vérités à vos interlocuteurs, quitte à les blesser.", "En convainquant un PNJ d'adopter un comportement qui vous plaît (galanterie, amabilité, courage...).", "En consacrant une scène à la réalisation d'une œuvre d'art destinée à être montrée.", "En passant une scène à conter une histoire ou improviser un récit convaincant.", "En menant à bien une négociation.", "En consacrant une scène à défendre votre foi ou votre idéologie.", "En gagnant des paris ou en jouant de l'argent.", "En assistant à un opéra, une pièce de théâtre ou une exposition.", "Lorsqu'une assemblée vous acclame.", "Dès que vous parvenez à faire rire un PNJ avec une plaisanterie.", "En aidant les démunis ou en vous baladant en forêt."], "nefesh": ["Lorsque vous assistez à une rencontre de votre sport préféré ou le pratiquez (boxe, savate...).", "Lorsque vous écoutez ou jouez de la musique.", "En passant une scène à danser (à deux).", "Lorsque vous passez une scène à méditer.", "Lorsque vous dégustez de la bonne cuisine ou savourez une bouteille rare.", "Lorsque vous faites l'amour.", "En consacrant une scène à atteindre un état d'ivresse ou à fumer de l'opium.", "En partageant un bon cigare.", "En passant une scène à pêcher, chasser ou pratiquer l'équitation.", "En prenant soin d'un animal.", "En vous faisant volontairement mal ou en vous battant.", "En cuisinant ou en pratiquant une forme d'artisanat.", "En vous faisant tatouer ou en montant une maquette."]}, "powers": {"1": [{"die": 1, "id": "apnee", "name": "Apnée", "sphere": "Tiferet", "cost": "1", "control": "Oui", "desc": "Vous permettez au corps de retenir son souffle durant une vingtaine de minutes."}, {"die": 1, "id": "affinite_animale", "name": "Affinité animale", "sphere": "Netzach", "cost": "1", "control": "Oui", "desc": "Un animal nocturne (chouette, chat, corbeau, rat...) vous suit et peut vous rendre des services simples (test Charisme + Neshama)."}, {"die": 2, "id": "apparence_angelique", "name": "Apparence angélique", "sphere": "Netzach", "cost": "1", "control": "Non", "desc": "Donne au corps une apparence attractive et rassurante. +2D aux lancers utilisant Charisme."}, {"die": 2, "id": "bruit", "name": "Bruit", "sphere": "Chokmah", "cost": "Auto / 1", "control": "Oui", "desc": "Vous émettez un bruit particulier à la prise de contrôle ; pour 1 Périsprit sur Chokmah, vous pouvez le projeter à portée de vue."}, {"die": 3, "id": "esprit_de_babel", "name": "Esprit de Babel", "sphere": "Binah", "cost": "1", "control": "Non", "desc": "Vous comprenez toutes les langues que vous entendez pour la durée d'une scène."}, {"die": 3, "id": "effroi_animal", "name": "Effroi animal", "sphere": "Geburah", "cost": "1", "control": "Oui", "desc": "Vous effrayez les animaux qui s'agitent et s'enfuient à votre approche."}, {"die": 4, "id": "langue_de_babel", "name": "Langue de Babel", "sphere": "Chesed", "cost": "1", "control": "Oui", "desc": "Vous pouvez vous exprimer dans la langue de n'importe quel interlocuteur durant une scène."}, {"die": 4, "id": "malaise", "name": "Malaise", "sphere": "Netzach", "cost": "1", "control": "Oui", "desc": "Provoque un malaise chez votre entourage qui cherche à vous éviter. +2D pour intimider."}, {"die": 5, "id": "parfum", "name": "Parfum", "sphere": "Chokmah", "cost": "Auto / 1", "control": "Oui", "desc": "Vous émettez un parfum propre à la prise de contrôle ; pour 1 Périsprit sur Chokmah, vous pouvez le projeter à portée de vue."}, {"die": 5, "id": "oeil_de_babel", "name": "Œil de Babel", "sphere": "Hod", "cost": "1", "control": "Non", "desc": "Vous pouvez lire et prononcer tous les langages écrits (sans en acquérir la compréhension)."}, {"die": 6, "id": "sentir_lame_lieu", "name": "Sentir l'âme d'un lieu", "sphere": "Chokmah", "cost": "1", "control": "Non", "desc": "Vous percevez la tonalité émotionnelle d'un lieu (positif, hanté, haine, quiétude...)."}, {"die": 6, "id": "tourmente", "name": "Tourmente", "sphere": "Chokmah", "cost": "1", "control": "Oui", "desc": "Le temps change autour de vous à la prise de contrôle (nuages, vent, pluie, orage, froid...)."}], "2": [{"die": 1, "id": "chant_lancinant", "name": "Chant lancinant", "sphere": "Netzach", "cost": "1+", "control": "Oui", "desc": "Hypnotise une cible à < 5m (Sensibilité + Roua'h vs Roua'h). Chaque point de Périsprit = 1 mot d'ordre simple."}, {"die": 1, "id": "chitine_tenebres", "name": "Chitine de ténèbres", "sphere": "Kether", "cost": "2", "control": "Non", "desc": "Pour le combat, lancez 1D à chaque blessure et soustrayez le résultat aux dégâts en plus de Robustesse."}, {"die": 2, "id": "dans_la_boite", "name": "Dans la boîte", "sphere": "Tiferet", "cost": "2", "control": "Non", "desc": "Permet au corps d'entrer dans un volume très réduit (coffre, boîte). Jet Sérénité + Nefesh (+Robustesse) au bout de 10 min."}, {"die": 2, "id": "d_entre_les_morts", "name": "D'entre les morts", "sphere": "Tiferet", "cost": "2", "control": "Oui", "desc": "Illusion : le corps adopte l'apparence que vous aviez de votre vivant pour une scène."}, {"die": 3, "id": "effroi", "name": "Effroi", "sphere": "Geburah", "cost": "2", "control": "Oui", "desc": "Autorité + Roua'h vs Neshama : la cible fuit terrifiée et vous gagnez +2 aux attaques et intimidations contre elle."}, {"die": 3, "id": "forme_decharnee", "name": "Forme décharnée", "sphere": "Malkuth", "cost": "2", "control": "Oui", "desc": "Apparence de cadavre ou squelette pour une scène : +3 en intimidation et +1 aux attaques."}, {"die": 4, "id": "la_main_a_couper", "name": "La main à couper", "sphere": "Tiferet", "cost": "2", "control": "Oui", "desc": "Sectionne un membre sans douleur ni dommage ; le membre reste opérationnel et peut être ressoudé."}, {"die": 4, "id": "memoire_photo", "name": "Mémoire photographique", "sphere": "Yesod", "cost": "2", "control": "Non", "desc": "Permet d'effectuer une action observer sur une scène déjà passée avec une précision parfaite."}, {"die": 5, "id": "performance", "name": "Performance", "sphere": "Netzach", "cost": "2+", "control": "Non", "desc": "Confère à un PNJ un bonus ou un malus de 2 (ou plus) à ses actions pendant une scène."}, {"die": 5, "id": "poltergeist", "name": "Poltergeist", "sphere": "Malkuth", "cost": "1+", "control": "Non", "desc": "Télékinésie : déplace ou projette des objets selon leur taille, allure et distance (min 1 Périsprit)."}, {"die": 6, "id": "regard_hypnotique", "name": "Regard hypnotique", "sphere": "Netzach", "cost": "2", "control": "Oui", "desc": "Endort ou fige une cible dans les yeux (Charisme + Roua'h vs Neshama) pour une scène."}, {"die": 6, "id": "rouages", "name": "Rouages", "sphere": "Binah", "cost": "2", "control": "Oui", "desc": "Compréhension immédiate du fonctionnement et de l'usage de tout système mécanique."}], "3": [{"die": 1, "id": "bouclier_ectoplasme", "name": "Bouclier d'ectoplasme", "sphere": "Kether", "cost": "3", "control": "Non", "desc": "Arrête automatiquement les projectiles pendant 3 tours (Courage + Roua'h vs Roua'h au corps à corps)."}, {"die": 1, "id": "coupe_en_deux", "name": "Coupé en deux", "sphere": "Malkuth", "cost": "3", "control": "Oui", "desc": "Sectionne un corps humain en deux sans douleur ni dommage ; les deux parties restent conscientes."}, {"die": 2, "id": "cri_banshee", "name": "Cri de la Banshee", "sphere": "Geburah", "cost": "3", "control": "Oui", "desc": "Autorité + Nefesh (+Puissance) vs Nefesh (+Robustesse) : blesse la cible au-delà du rond noir et vole 1 Périsprit / 2 cercles."}, {"die": 2, "id": "dans_la_pierre", "name": "Dans la pierre", "sphere": "Malkuth", "cost": "3", "control": "Non", "desc": "Fiche de façon permanente un objet inerte/animé dans un autre (hors matière organique)."}, {"die": 3, "id": "evasion", "name": "Évasion", "sphere": "Malkuth", "cost": "3", "control": "Oui", "desc": "Vous vous extrayez sans difficulté de tout lien (camisole, menottes, chaînes...)."}, {"die": 3, "id": "force_invisible", "name": "Force invisible", "sphere": "Geburah", "cost": "3+", "control": "Non", "desc": "Attaque à distance à vue : 3 + Roua'h dégâts localisés aléatoirement (3 Périsprit par attaque)."}, {"die": 4, "id": "griffe_tenebres", "name": "Griffe de ténèbres", "sphere": "Tiferet", "cost": "3+", "control": "Non", "desc": "Génère une arme naturelle au corps à corps : dégâts 1D + Périsprit dépensés + Puissance."}, {"die": 4, "id": "intangibilite", "name": "Intangibilité", "sphere": "Tiferet", "cost": "3", "control": "Oui", "desc": "Traverse des surfaces solides (murs, sols épais) ; le corps ne respire pas durant la traversée."}, {"die": 5, "id": "lecture_de_vie", "name": "Lecture de vie", "sphere": "Yesod", "cost": "1-3", "control": "Oui", "desc": "Attention + Roua'h vs Neshama : révèle 1 renseignement sur la vie de la cible par point de Périsprit (remboursé si échec)."}, {"die": 5, "id": "levitation", "name": "Lévitation", "sphere": "Tiferet", "cost": "3+", "control": "Non", "desc": "Fait léviter le corps jusqu'à 2× sa taille (+1 Périsprit toutes les 5 minutes pour maintenir)."}, {"die": 6, "id": "telepathie", "name": "Télépathie", "sphere": "Chesed", "cost": "3+", "control": "Non", "desc": "Communication mentale sans parole ni ouïe (1 Périsprit par phrase prononcée)."}, {"die": 6, "id": "ubiquite", "name": "Ubiquité", "sphere": "Tiferet", "cost": "3", "control": "Non", "desc": "Vous vous dédoublez : un double immatériel mais visible agit à l'extérieur pendant une scène tandis que vous restez dans le Cabinet."}]}, "corruptions": [{"id": "ailes_nuit", "name": "Ailes de la nuit", "desc": "Ailes de chauve-souris sur le dos. -3 en communication (Comédien), +3 intimidation. Permet de planer lors d'une chute (Coordination + Nefesh (+Agilité))."}, {"id": "cornes_amon", "name": "Cornes d'Amon", "desc": "Deux cornes percent le front (saignement). -3 en communication (Comédien), +3 intimidation, +3 dégâts en coup de tête."}, {"id": "crocs_oupire", "name": "Crocs de l'oupire", "desc": "Canines acérées (gencives ensanglantées). -3 en communication (Comédien), +3 intimidation, +3 dégâts en morsure."}, {"id": "glyphes_airain", "name": "Glyphes de la Cité d'Airain", "desc": "Inscriptions mystiques creusant la chair à vif. -3 en communication (Comédien), +3 intimidation, comprend et parle toutes les langues."}, {"id": "mains_paresse", "name": "Mains de paresse", "desc": "Épaisse pilosité dans les paumes. -1 en communication si visibles ; les poils se hérissent face à la nervosité ou l'agressivité."}, {"id": "marque_abysses", "name": "Marque des abysses", "desc": "Cicatrice rose vif au symbole inconnu sur le visage. Vous démange en présence d'un individu particulièrement pervers."}, {"id": "pseudopodes", "name": "Pseudopodes", "desc": "Tentacules de chair animés. +3 intimidation, et 1 attaque supplémentaire par tour au corps à corps (2 + Puissance dégâts)."}, {"id": "queue_singe", "name": "Queue de singe", "desc": "Appendice caudal frétillant. -1 en communication pour qui la voit ; impossible d'être surpris par derrière."}, {"id": "vermine", "name": "Vermine", "desc": "Myriade d'insectes et parasites grouillant sur le corps. -3 en communication, +3 intimidation, immunité aux poisons."}, {"id": "yeux_carmin", "name": "Yeux carmin", "desc": "Yeux rouge sang larmoyants. -3 en communication, +3 vue/intimidation, voit l'invisible et voit dans le noir comme en plein jour."}]}</script>
+<script>
+const STORAGE_KEY = "cdm_esprit_v1";
+const DATA = JSON.parse(document.getElementById("cdm-data").textContent);
+
+function makeEmptySpirit() {
+  const qualities = {};
+  const defects = {};
+  DATA.qualities.forEach(q => { qualities[q.id] = 1; defects[q.id] = 0; });
+  return {
+    isCreated: false,
+    isMediumSpirit: false,
+    themeId: DATA.themes[0].id,
+    profileId: "custom",
+    name: "",
+    dates: "",
+    concept: "",
+    death: "",
+    qualities,
+    defects,
+    aspects: { neshama: 2, rouah: 2, nefesh: 2 },
+    routineAspect: "neshama",
+    routineText: DATA.routines.neshama[0],
+    acquis: [
+      { name: "Occupation principale", desc: "", value: 2, isMilieu: false },
+      { name: "Milieu social", desc: "", value: 2, isMilieu: true },
+      { name: "Loisir / Secondaire", desc: "", value: 2, isMilieu: false }
+    ],
+    objects: "",
+    contacts: "",
+    adversaries: "",
+    powerDist: [3, 2, 1],
+    powers: [
+      { level: 1, id: "" }, { level: 1, id: "" }, { level: 1, id: "" },
+      { level: 2, id: "" }, { level: 2, id: "" },
+      { level: 3, id: "" }
+    ],
+    perisprit: 9,
+    corruptions: [],
+    xp: { available: 0, ledger: [] }
+  };
+}
+
+let spirit = loadSpirit();
+let wizardStep = 1;
+let selectedThemeId = spirit.themeId || DATA.themes[0].id;
+
+function loadSpirit() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return makeEmptySpirit();
+    return Object.assign(makeEmptySpirit(), JSON.parse(raw));
+  } catch {
+    return makeEmptySpirit();
+  }
+}
+
+function saveSpirit() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(spirit)); } catch {}
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id)?.classList.add("active");
+  const inGame = spirit.isCreated && !["screen-home", "screen-create"].includes(id);
+  document.getElementById("bottomNav").classList.toggle("hidden", !inGame);
+  document.getElementById("headerPills").classList.toggle("hidden", !inGame);
+  document.querySelectorAll(".nav-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.screen === id));
+
+  if (id === "screen-sheet") renderSheetView();
+  if (id === "screen-powers") renderPowersView();
+  if (id === "screen-xp") renderXpView();
+  updateHeader();
+}
+
+function updateHeader() {
+  const titleEl = document.getElementById("headerTitle");
+  const subEl = document.getElementById("headerSub");
+  if (spirit.isCreated) {
+    titleEl.textContent = spirit.name || "Esprit sans nom";
+    subEl.textContent = `${spirit.isMediumSpirit ? "Esprit du Médium" : "Esprit Hantant"}${spirit.dates ? " · " + spirit.dates : ""}`;
+    document.getElementById("hdrPerisprit").textContent = `${spirit.perisprit} / 9`;
+    document.getElementById("hdrXp").textContent = String(spirit.xp?.available || 0);
+  } else {
+    titleEl.textContent = "Cabinet des Murmures — Esprit";
+    subEl.textContent = "Création & Suivi d'Esprit";
+  }
+  const resumeBtn = document.getElementById("btnResumeSpirit");
+  if (resumeBtn) resumeBtn.classList.toggle("hidden", !spirit.isCreated);
+}
+
+// ---------------- WIZARD ----------------
+function startCreationWizard() {
+  spirit = makeEmptySpirit();
+  wizardStep = 1;
+  selectedThemeId = DATA.themes[0].id;
+  showScreen("screen-create");
+  renderWizard();
+}
+
+function resumeActiveSpirit() {
+  if (!spirit.isCreated) return;
+  showScreen("screen-sheet");
+}
+
+function qualityTotals() {
+  const totalDefects = Object.values(spirit.defects).reduce((a, b) => a + Number(b || 0), 0);
+  const extraDefectBonus = Math.max(0, totalDefects - 3);
+  const qualityBudget = 21 + extraDefectBonus;
+  const qualitySpent = Object.values(spirit.qualities).reduce((a, b) => a + Number(b || 0), 0);
+  return { totalDefects, extraDefectBonus, qualityBudget, qualitySpent };
+}
+
+function renderWizard() {
+  const steps = [
+    { n: 1, label: "1. Profil & Concept" },
+    { n: 2, label: "2. Qualités & Défauts" },
+    { n: 3, label: "3. Aspects & Routine" },
+    { n: 4, label: "4. Acquis & Objets" },
+    { n: 5, label: "5. Pouvoirs" }
+  ];
+  document.getElementById("wizardStepsBar").innerHTML = steps.map(s => `
+    <button type="button" class="wiz-step-btn ${wizardStep === s.n ? "active" : s.n < wizardStep ? "done" : ""}" onclick="goToWizardStep(${s.n})">${s.label}</button>
+  `).join("");
+
+  const q = qualityTotals();
+  const aspSum = Object.values(spirit.aspects).reduce((a, b) => a + Number(b || 0), 0);
+  const acqSum = spirit.acquis.reduce((a, b) => a + Number(b.value || 0), 0);
+  const powFilled = spirit.powers.filter(p => !!p.id).length;
+
+  document.getElementById("wizardBudgetBar").innerHTML = `
+    <span class="badge ${q.qualitySpent === q.qualityBudget ? "good" : "gold"}">Qualités : ${q.qualitySpent} / ${q.qualityBudget}</span>
+    <span class="badge ${q.totalDefects >= 3 ? "good" : "danger"}">Défauts : ${q.totalDefects} (min 3 · +${q.extraDefectBonus}D)</span>
+    <span class="badge ${aspSum === 6 ? "good" : "gold"}">Aspects : ${aspSum} / 6</span>
+    <span class="badge ${acqSum === 6 ? "good" : "gold"}">Acquis : ${acqSum} / 6</span>
+    <span class="badge ${powFilled === 6 ? "good" : "gold"}">Pouvoirs : ${powFilled} / 6</span>
+  `;
+
+  document.getElementById("wizPrevBtn").disabled = wizardStep === 1;
+  document.getElementById("wizNextBtn").textContent = wizardStep === 5 ? "✓ Finaliser l'Esprit" : "Suivant →";
+
+  const c = document.getElementById("wizardStepContent");
+  if (wizardStep === 1) renderWizStep1(c);
+  if (wizardStep === 2) renderWizStep2(c);
+  if (wizardStep === 3) renderWizStep3(c);
+  if (wizardStep === 4) renderWizStep4(c);
+  if (wizardStep === 5) renderWizStep5(c);
+}
+
+function goToWizardStep(n) { wizardStep = n; renderWizard(); }
+function prevWizardStep() { if (wizardStep > 1) { wizardStep--; renderWizard(); } }
+function nextWizardStep() {
+  if (wizardStep < 5) {
+    wizardStep++;
+    renderWizard();
+  } else {
+    finalizeSpirit();
+  }
+}
+
+function renderWizStep1(c) {
+  const theme = DATA.themes.find(t => t.id === selectedThemeId) || DATA.themes[0];
+  c.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div><h3>Choix du Profil &amp; Thème</h3><small class="card-sub">Inspirez-vous d'un des 38 profils ou partez sur un profil personnalisé (tout reste modifiable)</small></div>
+        <button type="button" class="btn sm ${spirit.profileId === "custom" ? "gold" : ""}" onclick="applyProfile('custom')">✨ Profil personnalisé (Custom)</button>
+      </div>
+      <div class="theme-tabs">
+        ${DATA.themes.map(t => `
+          <button type="button" class="theme-tab ${t.id === selectedThemeId ? "active" : ""}" onclick="selectedThemeId='${t.id}';renderWizard()">${esc(t.name)}</button>
+        `).join("")}
+      </div>
+      <div class="profiles-grid">
+        ${theme.profiles.map(p => `
+          <button type="button" class="profile-card ${spirit.profileId === p.id ? "selected" : ""}" onclick="applyProfile('${p.id}')">
+            <strong>${esc(p.name)}</strong>
+            <small>${esc(p.acquis.map(a => a.name).join(" · "))}</small>
+          </button>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>Identité &amp; Concept de l'Esprit</h3></div>
+      <div style="margin-bottom:10px">
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer">
+          <input type="checkbox" style="width:auto" ${spirit.isMediumSpirit ? "checked" : ""} onchange="spirit.isMediumSpirit=this.checked;saveSpirit()">
+          <span>Cet Esprit est l’Esprit du Médium (vivant, a subi une tragédie personnelle)</span>
+        </label>
+      </div>
+      <div class="grid-two">
+        <div>
+          <label class="field-label">Nom de l'Esprit</label>
+          <input type="text" value="${esc(spirit.name)}" placeholder="Ex. : Marguerite Lenoir" oninput="spirit.name=this.value;saveSpirit()">
+        </div>
+        <div>
+          <label class="field-label">Dates / Époque</label>
+          <input type="text" value="${esc(spirit.dates)}" placeholder="Ex. : 1853–1878" oninput="spirit.dates=this.value;saveSpirit()">
+        </div>
+        <div style="grid-column:1 / -1">
+          <label class="field-label">Concept &amp; Passé (modifiable)</label>
+          <textarea oninput="spirit.concept=this.value;saveSpirit()">${esc(spirit.concept)}</textarea>
+        </div>
+        <div style="grid-column:1 / -1">
+          <label class="field-label">${spirit.isMediumSpirit ? "Tragédie personnelle" : "Circonstances de la mort"}</label>
+          <textarea oninput="spirit.death=this.value;saveSpirit()">${esc(spirit.death)}</textarea>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function applyProfile(profileId) {
+  if (profileId === "custom") {
+    spirit.profileId = "custom";
+    spirit.concept = "";
+    spirit.death = "";
+    spirit.objects = "";
+    spirit.acquis = [
+      { name: "Occupation principale", desc: "", value: 2, isMilieu: false },
+      { name: "Milieu social", desc: "", value: 2, isMilieu: true },
+      { name: "Loisir / Secondaire", desc: "", value: 2, isMilieu: false }
+    ];
+    saveSpirit();
+    renderWizard();
+    return;
+  }
+  for (const t of DATA.themes) {
+    const prof = t.profiles.find(p => p.id === profileId);
+    if (prof) {
+      spirit.themeId = t.id;
+      spirit.profileId = prof.id;
+      spirit.concept = prof.description;
+      spirit.death = prof.death;
+      spirit.objects = prof.objects;
+      const baseAcq = prof.acquis.map((a, idx) => ({
+        name: a.name,
+        desc: a.desc,
+        value: 2,
+        isMilieu: a.name.toUpperCase().includes("MILIEU")
+      }));
+      if (prof.choiceAcquis && prof.choiceAcquis.length) {
+        const ch = prof.choiceAcquis[0];
+        baseAcq.push({
+          name: ch.name,
+          desc: ch.desc,
+          value: 2,
+          isMilieu: ch.name.toUpperCase().includes("MILIEU"),
+          choices: prof.choiceAcquis
+        });
+      }
+      while (baseAcq.length < 3) baseAcq.push({ name: "Acquis libre", desc: "", value: 2, isMilieu: false });
+      spirit.acquis = baseAcq.slice(0, 3);
+      saveSpirit();
+      renderWizard();
+      return;
+    }
+  }
+}
+
+function renderWizStep2(c) {
+  const qTot = qualityTotals();
+  c.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>Qualités (1D à 5D) &amp; Défauts associés</h3>
+          <small class="card-sub">21 points de base + 1D par point de défaut au-delà de 3. Tout défaut doit être strictement inférieur à sa qualité associée.</small>
+        </div>
+        <span class="badge gold">Qualités : ${qTot.qualitySpent} / ${qTot.qualityBudget}</span>
+      </div>
+      <div class="qualities-grid">
+        ${DATA.qualities.map(q => {
+          const qVal = spirit.qualities[q.id];
+          const dVal = spirit.defects[q.id];
+          return `
+            <div class="quality-card">
+              <div class="quality-top">
+                <div>
+                  <div class="quality-name">${esc(q.name)}</div>
+                  <small style="font-size:11px;color:var(--ink-muted)">${esc(q.desc)}</small>
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+                  <button type="button" class="btn-circle" onclick="adjustWizQuality('${q.id}',-1)" ${qVal <= 1 || qVal - 1 <= dVal ? "disabled" : ""}>-</button>
+                  <span class="quality-val">${qVal}D</span>
+                  <button type="button" class="btn-circle" onclick="adjustWizQuality('${q.id}',1)" ${qVal >= 5 || qTot.qualitySpent >= qTot.qualityBudget ? "disabled" : ""}>+</button>
+                </div>
+              </div>
+              <div class="defect-row">
+                <span class="defect-name">Défaut : ${esc(q.defect)}</span>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <button type="button" class="btn-circle" style="width:24px;height:24px" onclick="adjustWizDefect('${q.id}',-1)" ${dVal <= 0 ? "disabled" : ""}>-</button>
+                  <strong style="min-width:18px;text-align:center">${dVal}</strong>
+                  <button type="button" class="btn-circle" style="width:24px;height:24px" onclick="adjustWizDefect('${q.id}',1)" ${dVal + 1 >= qVal ? "disabled" : ""}>+</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function adjustWizQuality(id, delta) {
+  const cur = spirit.qualities[id];
+  const next = cur + delta;
+  const qTot = qualityTotals();
+  if (next < 1 || next > 5) return;
+  if (delta > 0 && qTot.qualitySpent >= qTot.qualityBudget) return;
+  if (next <= spirit.defects[id]) return;
+  spirit.qualities[id] = next;
+  saveSpirit();
+  renderWizard();
+}
+
+function adjustWizDefect(id, delta) {
+  const cur = spirit.defects[id];
+  const next = cur + delta;
+  if (next < 0 || next >= spirit.qualities[id]) return;
+  spirit.defects[id] = next;
+  // Si réduction de défaut fait baisser le budget en dessous des points dépensés, on empêche ou on informe
+  const qTot = qualityTotals();
+  if (delta < 0 && qTot.qualitySpent > qTot.qualityBudget) {
+    spirit.defects[id] = cur;
+    alert("Réduisez d'abord une Qualité avant de retirer ce point de défaut bonus.");
+    return;
+  }
+  saveSpirit();
+  renderWizard();
+}
+
+function renderWizStep3(c) {
+  const aspSum = Object.values(spirit.aspects).reduce((a, b) => a + Number(b || 0), 0);
+  const maxVal = Math.max(spirit.aspects.neshama, spirit.aspects.rouah, spirit.aspects.nefesh);
+  const tiedTop = DATA.aspects.filter(a => spirit.aspects[a.id] === maxVal);
+  if (!tiedTop.some(a => a.id === spirit.routineAspect)) {
+    spirit.routineAspect = tiedTop[0].id;
+  }
+  const suggestions = DATA.routines[spirit.routineAspect] || [];
+
+  c.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div><h3>Aspects (+1 à +3)</h3><small class="card-sub">6 points à répartir entre les trois Aspects.</small></div>
+        <span class="badge gold">Répartis : ${aspSum} / 6</span>
+      </div>
+      <div class="aspects-grid">
+        ${DATA.aspects.map(a => {
+          const val = spirit.aspects[a.id];
+          return `
+            <div class="aspect-card">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong>${esc(a.name)} (${esc(a.label)})</strong>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <button type="button" class="btn-circle" onclick="adjustWizAspect('${a.id}',-1)" ${val <= 1 ? "disabled" : ""}>-</button>
+                  <strong style="color:var(--gold-bright);font-size:17px">+${val}</strong>
+                  <button type="button" class="btn-circle" onclick="adjustWizAspect('${a.id}',1)" ${val >= 3 || aspSum >= 6 ? "disabled" : ""}>+</button>
+                </div>
+              </div>
+              <small style="font-size:11.5px;color:var(--ink-muted)">${esc(a.desc)}</small>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div><h3>Routine de récupération de Périsprit</h3><small class="card-sub">Basée sur votre Aspect le plus fort (récupère 1D de Périsprit en tant que Comédien)</small></div>
+        <select style="width:auto" onchange="spirit.routineAspect=this.value;spirit.routineText=DATA.routines[this.value][0];saveSpirit();renderWizard()">
+          ${tiedTop.map(a => `<option value="${a.id}" ${spirit.routineAspect === a.id ? "selected" : ""}>${esc(a.name)} (${esc(a.label)})</option>`).join("")}
+        </select>
+      </div>
+      <label class="field-label">Suggestions du Livre des Esprits (cliquez pour sélectionner)</label>
+      <select style="margin-bottom:10px" onchange="if(this.value){spirit.routineText=this.value;saveSpirit();renderWizard();}">
+        <option value="">— Choisir une suggestion officielle —</option>
+        ${suggestions.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}
+      </select>
+      <label class="field-label">Description de votre Routine (modifiable)</label>
+      <textarea oninput="spirit.routineText=this.value;saveSpirit()">${esc(spirit.routineText)}</textarea>
+    </div>
+  `;
+}
+
+function adjustWizAspect(id, delta) {
+  const cur = spirit.aspects[id];
+  const next = cur + delta;
+  const sum = Object.values(spirit.aspects).reduce((a, b) => a + Number(b || 0), 0);
+  if (next < 1 || next > 3) return;
+  if (delta > 0 && sum >= 6) return;
+  spirit.aspects[id] = next;
+  saveSpirit();
+  renderWizard();
+}
+
+function renderWizStep4(c) {
+  const acqSum = spirit.acquis.reduce((a, b) => a + Number(b.value || 0), 0);
+  c.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div><h3>Les 3 Acquis de départ (+1 à +3)</h3><small class="card-sub">6 points à répartir (+1 Débutant, +2 Qualifié, +3 Expert). Libellés et descriptions modifiables.</small></div>
+        <span class="badge gold">Répartis : ${acqSum} / 6</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${spirit.acquis.map((acq, idx) => `
+          <div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+              <input type="text" style="flex:1;min-width:180px;font-weight:700" value="${esc(acq.name)}" oninput="spirit.acquis[${idx}].name=this.value;saveSpirit()">
+              ${acq.choices ? `
+                <select style="width:auto" onchange="chooseProfileAcquis(${idx}, this.value)">
+                  ${acq.choices.map(ch => `<option value="${esc(ch.name)}" ${ch.name === acq.name ? "selected" : ""}>Option : ${esc(ch.name)}</option>`).join("")}
+                </select>
+              ` : ""}
+              <div style="display:flex;align-items:center;gap:4px">
+                ${[1, 2, 3].map(v => `
+                  <button type="button" class="btn sm ${acq.value === v ? "gold" : ""}" onclick="setWizAcquisVal(${idx},${v})">+${v}</button>
+                `).join("")}
+              </div>
+            </div>
+            <textarea placeholder="Contexte et détails de cet acquis..." oninput="spirit.acquis[${idx}].desc=this.value;saveSpirit()">${esc(acq.desc)}</textarea>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>Objets du Cabinet, Contacts &amp; Adversaires</h3></div>
+      <div class="grid-two">
+        <div style="grid-column:1 / -1">
+          <label class="field-label">Objets du Cabinet (2 à 4 objets recommandés)</label>
+          <textarea placeholder="Objets liés au passé de votre Esprit..." oninput="spirit.objects=this.value;saveSpirit()">${esc(spirit.objects)}</textarea>
+        </div>
+        <div>
+          <label class="field-label">Contacts (optionnel · 1 par acquis de milieu)</label>
+          <textarea placeholder="PNJ alliés ou connaissances..." oninput="spirit.contacts=this.value;saveSpirit()">${esc(spirit.contacts)}</textarea>
+        </div>
+        <div>
+          <label class="field-label">Adversaires (optionnel · +1 contact si défini)</label>
+          <textarea placeholder="Rivaux ou ennemis..." oninput="spirit.adversaries=this.value;saveSpirit()">${esc(spirit.adversaries)}</textarea>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function chooseProfileAcquis(idx, name) {
+  const acq = spirit.acquis[idx];
+  const ch = (acq.choices || []).find(c => c.name === name);
+  if (ch) {
+    acq.name = ch.name;
+    acq.desc = ch.desc;
+    saveSpirit();
+    renderWizard();
+  }
+}
+
+function setWizAcquisVal(idx, v) {
+  const otherSum = spirit.acquis.reduce((sum, a, i) => i === idx ? sum : sum + Number(a.value || 0), 0);
+  if (otherSum + v > 6) {
+    alert("Le total des 3 acquis ne peut pas dépasser 6 points.");
+    return;
+  }
+  spirit.acquis[idx].value = v;
+  saveSpirit();
+  renderWizard();
+}
+
+function renderWizStep5(c) {
+  const distOptions = [
+    "3,2,1", "3,1,2", "2,3,1", "2,1,3", "1,3,2", "1,2,3"
+  ];
+  const curDist = spirit.powerDist.join(",");
+
+  c.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>Répartition &amp; Tirage des 6 Pouvoirs</h3>
+          <small class="card-sub">Obligatoirement 3 pouvoirs à un niveau, 2 à un autre, 1 au dernier. Tirez au D6 ou choisissez directement.</small>
+        </div>
+        <select style="width:auto" onchange="setPowerDist(this.value)">
+          ${distOptions.map(d => {
+            const p = d.split(",");
+            return `<option value="${d}" ${curDist === d ? "selected" : ""}>Niv 1 : ${p[0]} · Niv 2 : ${p[1]} · Niv 3 : ${p[2]}</option>`;
+          }).join("")}
+        </select>
+      </div>
+      <div class="powers-grid">
+        ${spirit.powers.map((slot, idx) => {
+          const list = DATA.powers[String(slot.level)] || [];
+          const chosen = list.find(p => p.id === slot.id);
+          return `
+            <div class="power-card ${chosen ? "active-power" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <span class="badge gold">Niveau ${slot.level}</span>
+                <button type="button" class="btn sm" onclick="rollRandomPower(${idx})">🎲 Tirer 1D6</button>
+              </div>
+              <select onchange="spirit.powers[${idx}].id=this.value;saveSpirit();renderWizard()">
+                <option value="">— Choisir un pouvoir Niveau ${slot.level} —</option>
+                ${list.map(p => `<option value="${p.id}" ${p.id === slot.id ? "selected" : ""}>[D6=${p.die}] ${esc(p.name)} (${p.sphere}, P:${p.cost})</option>`).join("")}
+              </select>
+              ${chosen ? `
+                <div style="font-size:11.5px;color:var(--ink-muted);line-height:1.4">
+                  <strong style="color:var(--gold)">Sphère : ${esc(chosen.sphere)} · Périsprit : ${esc(chosen.cost)} · Contrôle : ${esc(chosen.control)}</strong><br>
+                  ${esc(chosen.desc)}
+                </div>
+              ` : `<small style="color:var(--ink-dim);font-size:11.5px">Aucun pouvoir sélectionné.</small>`}
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function setPowerDist(distStr) {
+  const [n1, n2, n3] = distStr.split(",").map(Number);
+  spirit.powerDist = [n1, n2, n3];
+  const slots = [];
+  for (let i = 0; i < n1; i++) slots.push({ level: 1, id: "" });
+  for (let i = 0; i < n2; i++) slots.push({ level: 2, id: "" });
+  for (let i = 0; i < n3; i++) slots.push({ level: 3, id: "" });
+  spirit.powers = slots;
+  saveSpirit();
+  renderWizard();
+}
+
+function rollRandomPower(slotIdx) {
+  const slot = spirit.powers[slotIdx];
+  const die = Math.floor(Math.random() * 6) + 1;
+  const candidates = DATA.powers[String(slot.level)].filter(p => p.die === die);
+  const usedIds = new Set(spirit.powers.map((s, i) => i === slotIdx ? null : s.id).filter(Boolean));
+  const available = candidates.filter(p => !usedIds.has(p.id));
+  const pick = (available.length ? available : candidates)[0];
+  if (pick) {
+    slot.id = pick.id;
+    saveSpirit();
+    renderWizard();
+  }
+}
+
+function finalizeSpirit() {
+  if (!spirit.name.trim()) spirit.name = "Esprit sans nom";
+  const qTot = qualityTotals();
+  if (qTot.qualitySpent !== qTot.qualityBudget) {
+    alert(`Veuillez répartir exactement ${qTot.qualityBudget} points de Qualités (actuellement ${qTot.qualitySpent}).`);
+    wizardStep = 2; renderWizard(); return;
+  }
+  if (qTot.totalDefects < 3) {
+    alert("Veuillez attribuer au moins 3 points de défaut.");
+    wizardStep = 2; renderWizard(); return;
+  }
+  const aspSum = Object.values(spirit.aspects).reduce((a, b) => a + Number(b || 0), 0);
+  if (aspSum !== 6) {
+    alert(`Veuillez répartir exactement 6 points d'Aspects (actuellement ${aspSum}).`);
+    wizardStep = 3; renderWizard(); return;
+  }
+  const acqSum = spirit.acquis.reduce((a, b) => a + Number(b.value || 0), 0);
+  if (acqSum !== 6) {
+    alert(`Veuillez répartir exactement 6 points d'Acquis (actuellement ${acqSum}).`);
+    wizardStep = 4; renderWizard(); return;
+  }
+  spirit.isCreated = true;
+  spirit.perisprit = 9;
+  saveSpirit();
+  showScreen("screen-sheet");
+}
+
+// ---------------- FICHE EN JEU ----------------
+function renderSheetView() {
+  document.getElementById("sheetName").textContent = spirit.name || "Esprit sans nom";
+  let profName = "Profil personnalisé";
+  for (const t of DATA.themes) {
+    const f = t.profiles.find(p => p.id === spirit.profileId);
+    if (f) { profName = f.name; break; }
+  }
+  document.getElementById("sheetSubtitle").textContent = `${profName}${spirit.dates ? " · " + spirit.dates : ""}`;
+  document.getElementById("sheetRoleBadge").textContent = spirit.isMediumSpirit ? "Esprit du Médium" : "Esprit Hantant";
+  document.getElementById("sheetConcept").textContent = spirit.concept + (spirit.death ? ` — ${spirit.death}` : "");
+
+  // Périsprit
+  document.getElementById("sheetPerispritBadge").textContent = `${spirit.perisprit} / 9`;
+  document.getElementById("sheetPerispritTrack").innerHTML = Array.from({ length: 9 }, (_, i) => {
+    const active = i < spirit.perisprit;
+    return `<button type="button" class="perisprit-orb ${active ? "" : "spent"}" title="${active ? "Dépenser 1 Périsprit" : "Récupérer"}" onclick="setPerisprit(${active ? i : i + 1})"></button>`;
+  }).join("");
+  const domAsp = DATA.aspects.find(a => a.id === spirit.routineAspect) || DATA.aspects[0];
+  document.getElementById("sheetDominantAspect").textContent = `${domAsp.name} (${domAsp.label})`;
+  document.getElementById("sheetRoutineText").textContent = spirit.routineText || "Aucune routine définie.";
+
+  // Aspects
+  document.getElementById("sheetAspectsGrid").innerHTML = DATA.aspects.map(a => `
+    <div class="aspect-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>${esc(a.name)} (${esc(a.label)})</strong>
+        <strong style="color:var(--gold-bright);font-size:20px">+${spirit.aspects[a.id]}</strong>
+      </div>
+      <small style="font-size:11.5px;color:var(--ink-muted)">${esc(a.desc)}</small>
+    </div>
+  `).join("");
+
+  // Qualités & Défauts
+  document.getElementById("sheetQualitiesGrid").innerHTML = DATA.qualities.map(q => {
+    const qVal = spirit.qualities[q.id];
+    const dVal = spirit.defects[q.id];
+    return `
+      <div class="quality-card">
+        <div class="quality-top">
+          <div>
+            <div class="quality-name">${esc(q.name)}</div>
+            <small style="font-size:11px;color:var(--ink-muted)">${esc(q.desc)}</small>
+          </div>
+          <span class="quality-val">${qVal}D</span>
+        </div>
+        <div class="defect-row">
+          <span class="defect-name">Défaut : ${esc(q.defect)} ${dVal >= 5 ? '<span class="badge danger">5 (Corruption !)</span>' : ""}</span>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button type="button" class="btn-circle" style="width:22px;height:22px" onclick="adjustDefectInGame('${q.id}',-1)" ${dVal <= 0 ? "disabled" : ""}>-</button>
+            <strong>${dVal}</strong>
+            <button type="button" class="btn-circle" style="width:22px;height:22px" onclick="adjustDefectInGame('${q.id}',1)" ${dVal >= 5 ? "disabled" : ""}>+</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  // Acquis & champs libres
+  document.getElementById("sheetAcquisList").innerHTML = spirit.acquis.map(a => `
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <strong style="font-size:13px">${esc(a.name)}</strong>
+        <span class="badge gold">+${a.value}</span>
+      </div>
+      <small style="font-size:11.5px;color:var(--ink-muted);line-height:1.35">${esc(a.desc || "—")}</small>
+    </div>
+  `).join("");
+  document.getElementById("sheetObjectsInput").value = spirit.objects || "";
+  document.getElementById("sheetContactsInput").value = spirit.contacts || "";
+  document.getElementById("sheetAdversariesInput").value = spirit.adversaries || "";
+}
+
+function setPerisprit(val) {
+  spirit.perisprit = Math.max(0, Math.min(9, val));
+  saveSpirit();
+  renderSheetView();
+  updateHeader();
+}
+
+function adjustPerisprit(delta) {
+  setPerisprit(spirit.perisprit + delta);
+}
+
+function rollRoutinePerisprit() {
+  const gain = Math.floor(Math.random() * 6) + 1;
+  setPerisprit(spirit.perisprit + gain);
+  alert(`Routine accomplie ! Récupération de 1D = +${gain} point(s) de Périsprit (total : ${spirit.perisprit} / 9).`);
+}
+
+function adjustDefectInGame(qId, delta) {
+  const next = Math.max(0, Math.min(5, (spirit.defects[qId] || 0) + delta));
+  spirit.defects[qId] = next;
+  saveSpirit();
+  renderSheetView();
+}
+
+function updateLiveField(key, val) {
+  spirit[key] = val;
+  saveSpirit();
+}
+
+// ---------------- POUVOIRS & CORRUPTIONS ----------------
+function renderPowersView() {
+  document.getElementById("powersDistSub").textContent =
+    `Répartition : Niv 1 (${spirit.powerDist[0]}) · Niv 2 (${spirit.powerDist[1]}) · Niv 3 (${spirit.powerDist[2]})`;
+
+  document.getElementById("sheetPowersGrid").innerHTML = spirit.powers.map((slot, idx) => {
+    const list = DATA.powers[String(slot.level)] || [];
+    const p = list.find(x => x.id === slot.id);
+    return `
+      <div class="power-card ${p ? "active-power" : ""}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <span class="badge gold">Niveau ${slot.level}</span>
+          <button type="button" class="btn sm" onclick="rollRandomPowerInGame(${idx})">🎲 Échanger (1D6)</button>
+        </div>
+        ${p ? `
+          <strong style="font-size:15px;color:var(--gold-bright)">${esc(p.name)}</strong>
+          <div style="font-size:11.5px;color:var(--ink-muted)">Sphère : <strong>${esc(p.sphere)}</strong> · Périsprit : <strong>${esc(p.cost)}</strong> · Contrôle : <strong>${esc(p.control)}</strong></div>
+          <p style="margin:4px 0 0;font-size:12.5px;line-height:1.45">${esc(p.desc)}</p>
+        ` : `<em style="color:var(--ink-dim)">Aucun pouvoir</em>`}
+      </div>
+    `;
+  }).join("");
+
+  const sel = document.getElementById("addCorruptionSelect");
+  sel.innerHTML = `<option value="">+ Ajouter une corruption...</option>` +
+    DATA.corruptions.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+
+  const has5 = DATA.qualities.filter(q => (spirit.defects[q.id] || 0) >= 5);
+  document.getElementById("sheetCorruptionsAlert").innerHTML = has5.length
+    ? `<div style="background:rgba(156,43,43,.2);border:1px solid var(--crimson-bright);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12.5px;color:#ffb8b8">
+         ⚠️ Défaut(s) à 5 (${has5.map(q => q.defect).join(", ")}) : cet Esprit est un <strong>Dibbouk</strong> et doit posséder ${has5.length} corruption(s).
+       </div>`
+    : "";
+
+  const corList = (spirit.corruptions || []).map(id => DATA.corruptions.find(c => c.id === id)).filter(Boolean);
+  document.getElementById("sheetCorruptionsList").innerHTML = corList.length
+    ? corList.map((c, idx) => `
+        <div style="background:var(--panel);border:1px solid var(--crimson);border-radius:8px;padding:10px 12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <strong style="color:#ffb3b3">${esc(c.name)}</strong>
+            <button type="button" class="btn danger sm" onclick="removeCorruption(${idx})">Retirer</button>
+          </div>
+          <p style="margin:0;font-size:12.5px;color:var(--ink-muted);line-height:1.45">${esc(c.desc)}</p>
+        </div>
+      `).join("")
+    : `<em style="color:var(--ink-dim);font-size:12.5px">Aucune corruption active.</em>`;
+}
+
+function rollRandomPowerInGame(slotIdx) {
+  rollRandomPower(slotIdx);
+  renderPowersView();
+}
+
+function addCorruptionFromSelect(id) {
+  if (!id) return;
+  if (!Array.isArray(spirit.corruptions)) spirit.corruptions = [];
+  if (!spirit.corruptions.includes(id)) {
+    spirit.corruptions.push(id);
+    saveSpirit();
+    renderPowersView();
+  }
+}
+
+function removeCorruption(idx) {
+  spirit.corruptions.splice(idx, 1);
+  saveSpirit();
+  renderPowersView();
+}
+
+// ---------------- EXPÉRIENCE (PX) ----------------
+function renderXpView() {
+  const avail = spirit.xp?.available || 0;
+  document.getElementById("xpAvailableBadge").textContent = `${avail} PX disponibles`;
+
+  const canBuy = (cost) => avail >= cost;
+  document.getElementById("xpBuyGrid").innerHTML = `
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+      <strong style="display:block;margin-bottom:6px">Augmenter un Acquis (+1 · max +3) — 6 PX</strong>
+      <div style="display:flex;gap:6px">
+        <select id="xpBuyAcquisSel">
+          ${spirit.acquis.map((a, i) => `<option value="${i}" ${a.value >= 3 ? "disabled" : ""}>${esc(a.name)} (+${a.value})</option>`).join("")}
+        </select>
+        <button class="btn gold sm" type="button" ${canBuy(6) ? "" : "disabled"} onclick="buyAcquisUpgrade()">6 PX</button>
+      </div>
+    </div>
+
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+      <strong style="display:block;margin-bottom:6px">Gagner 1D de Qualité (max 5D) — 12 PX</strong>
+      <div style="display:flex;gap:6px">
+        <select id="xpBuyQualitySel">
+          ${DATA.qualities.map(q => `<option value="${q.id}" ${spirit.qualities[q.id] >= 5 ? "disabled" : ""}>${esc(q.name)} (${spirit.qualities[q.id]}D)</option>`).join("")}
+        </select>
+        <button class="btn gold sm" type="button" ${canBuy(12) ? "" : "disabled"} onclick="buyQualityUpgrade()">12 PX</button>
+      </div>
+    </div>
+
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+      <strong style="display:block;margin-bottom:6px">Prendre un nouvel Acquis (+1) — 6 PX</strong>
+      <div style="display:flex;gap:6px">
+        <input id="xpNewAcquisName" type="text" placeholder="Nom du nouvel acquis...">
+        <button class="btn gold sm" type="button" ${canBuy(6) ? "" : "disabled"} onclick="buyNewAcquis()">6 PX</button>
+      </div>
+    </div>
+
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+      <strong style="display:block;margin-bottom:6px">Supprimer 1 point de Défaut — 4 PX</strong>
+      <div style="display:flex;gap:6px">
+        <select id="xpBuyDefectSel">
+          ${DATA.qualities.map(q => `<option value="${q.id}" ${spirit.defects[q.id] <= 0 ? "disabled" : ""}>${esc(q.defect)} (${spirit.defects[q.id]})</option>`).join("")}
+        </select>
+        <button class="btn gold sm" type="button" ${canBuy(4) ? "" : "disabled"} onclick="buyReduceDefect()">4 PX</button>
+      </div>
+    </div>
+  `;
+
+  const ledger = spirit.xp?.ledger || [];
+  document.getElementById("xpLedgerList").innerHTML = ledger.length
+    ? ledger.map((e, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-size:12.5px">
+          <div>
+            <strong style="color:${e.amount >= 0 ? "var(--good)" : "var(--gold)"}">${e.amount >= 0 ? "+" : ""}${e.amount} PX</strong>
+            <span style="margin-left:8px">${esc(e.comment)}</span>
+          </div>
+          <small style="color:var(--ink-dim)">${esc(e.date || "")}</small>
+        </div>
+      `).join("")
+    : `<em style="color:var(--ink-dim);font-size:12.5px">Aucune écriture PX.</em>`;
+}
+
+function recordXp(amount, comment) {
+  if (!spirit.xp) spirit.xp = { available: 0, ledger: [] };
+  spirit.xp.available += amount;
+  spirit.xp.ledger.unshift({ amount, comment, date: new Date().toLocaleDateString("fr-FR") });
+  saveSpirit();
+  renderXpView();
+  updateHeader();
+}
+
+function awardXp() {
+  const amt = parseInt(document.getElementById("xpAwardAmount").value, 10) || 0;
+  const cmt = document.getElementById("xpAwardComment").value.trim() || "Gain de PX";
+  if (!amt) return;
+  recordXp(amt, cmt);
+  document.getElementById("xpAwardComment").value = "";
+}
+
+function buyAcquisUpgrade() {
+  const idx = Number(document.getElementById("xpBuyAcquisSel").value);
+  const a = spirit.acquis[idx];
+  if (!a || a.value >= 3 || spirit.xp.available < 6) return;
+  a.value += 1;
+  recordXp(-6, `Acquis : ${a.name} (+${a.value})`);
+}
+
+function buyQualityUpgrade() {
+  const qId = document.getElementById("xpBuyQualitySel").value;
+  if (spirit.qualities[qId] >= 5 || spirit.xp.available < 12) return;
+  spirit.qualities[qId] += 1;
+  const q = DATA.qualities.find(x => x.id === qId);
+  recordXp(-12, `Qualité : ${q.name} (${spirit.qualities[qId]}D)`);
+}
+
+function buyNewAcquis() {
+  const name = document.getElementById("xpNewAcquisName").value.trim();
+  if (!name || spirit.xp.available < 6) return;
+  spirit.acquis.push({ name, desc: "", value: 1, isMilieu: false });
+  recordXp(-6, `Nouvel acquis : ${name} (+1)`);
+}
+
+function buyReduceDefect() {
+  const qId = document.getElementById("xpBuyDefectSel").value;
+  if ((spirit.defects[qId] || 0) <= 0 || spirit.xp.available < 4) return;
+  spirit.defects[qId] -= 1;
+  const q = DATA.qualities.find(x => x.id === qId);
+  recordXp(-4, `Suppression défaut : ${q.defect} (${spirit.defects[qId]})`);
+}
+
+// ---------------- EXPORT / IMPORT ----------------
+function exportJson() {
+  const blob = new Blob([JSON.stringify(spirit, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `esprit-${(spirit.name || "cabinet").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function triggerImportJson() { document.getElementById("importJsonFile").click(); }
+
+function handleImportJson(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const parsed = JSON.parse(String(r.result || "{}"));
+      spirit = Object.assign(makeEmptySpirit(), parsed);
+      saveSpirit();
+      showScreen(spirit.isCreated ? "screen-sheet" : "screen-create");
+    } catch { alert("Fichier JSON invalide."); }
+    e.target.value = "";
+  };
+  r.readAsText(file);
+}
+
+function initApp() {
+  updateHeader();
+  showScreen(spirit.isCreated ? "screen-sheet" : "screen-home");
+}
+
+initApp();
+</script>
+</body>
+</html>
