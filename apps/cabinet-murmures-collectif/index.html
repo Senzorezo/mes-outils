@@ -33,6 +33,61 @@ button{cursor:pointer}
   overflow:hidden;
 }
 
+/* HOME / LOBBY SCREEN */
+.home-view{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:radial-gradient(circle at 50% 35%,#1d1713,#0b0a09 75%);
+}
+.home-box{
+  width:min(520px,100%);
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line-bright);
+  border-radius:16px;
+  padding:28px 24px;
+  box-shadow:0 22px 60px rgba(0,0,0,.7);
+  text-align:center;
+}
+.home-title{
+  margin:0 0 6px;
+  font-size:24px;
+  font-weight:900;
+  color:var(--gold);
+  letter-spacing:.03em;
+}
+.home-sub{
+  color:var(--muted);
+  font-size:13.5px;
+  margin-bottom:22px;
+}
+.home-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.home-actions .btn{
+  padding:14px 12px;
+  font-size:13.5px;
+}
+.home-resume{
+  margin-top:14px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
+.btn.ghost{
+  background:transparent;
+  border-color:var(--line);
+  color:var(--muted);
+}
+.btn.ghost:hover{
+  color:var(--text);
+  border-color:var(--gold);
+}
+
 /* TOP HEADER */
 .topbar{
   display:flex;
@@ -775,7 +830,22 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
-<div class="app-shell">
+<section id="homeView" class="home-view">
+  <div class="home-box">
+    <h1 class="home-title">🕯️ Cabinet des Murmures — Collectif</h1>
+    <p class="home-sub">Créez une table partagée ou rejoignez votre groupe avec son code pour synchroniser l’Arbre de Vie et la fiche de Corps en temps réel.</p>
+    <div class="home-actions">
+      <button class="btn primary" type="button" onclick="openCreateModal()">Créer une table</button>
+      <button class="btn" type="button" onclick="openJoinModal()">Rejoindre une table</button>
+    </div>
+    <div class="home-resume">
+      <button class="btn primary hidden" id="resumeBtn" type="button" onclick="resumeSharedRoom()">Revenir à ma table</button>
+      <button class="btn ghost sm" type="button" onclick="enterLocalMode()">Continuer en mode local (sans partage)</button>
+    </div>
+  </div>
+</section>
+
+<div id="roomView" class="app-shell hidden">
   <header class="topbar">
     <div class="brand">
       <span>🕯️ Cabinet des Murmures</span>
@@ -790,6 +860,7 @@ button{cursor:pointer}
       <button class="btn sm" type="button" onclick="exportJson()">Exporter</button>
       <button class="btn sm" type="button" onclick="triggerImport()">Importer</button>
       <button class="btn danger sm" type="button" onclick="resetAll()">Réinitialiser</button>
+      <button class="btn sm" type="button" onclick="leaveToHome()">Quitter</button>
       <input id="importFileInput" type="file" accept="application/json" class="hidden" onchange="importJson(event)">
     </div>
   </header>
@@ -1651,11 +1722,11 @@ function closeRoomModal() {
 }
 
 async function openRoomModal() {
-  const modal = document.getElementById("roomModal");
-  const body = document.getElementById("roomModalBody");
-  modal.classList.remove("hidden");
-
   if (roomId) {
+    const modal = document.getElementById("roomModal");
+    const body = document.getElementById("roomModalBody");
+    document.getElementById("roomModalTitle").textContent = "Table partagée (Temps réel)";
+    modal.classList.remove("hidden");
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
         <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px">
@@ -1672,37 +1743,59 @@ async function openRoomModal() {
     `;
     return;
   }
+  openJoinModal();
+}
 
+function openCreateModal() {
+  const modal = document.getElementById("roomModal");
+  const body = document.getElementById("roomModalBody");
+  document.getElementById("roomModalTitle").textContent = "Créer une table";
+  modal.classList.remove("hidden");
   body.innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px">
-        <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px">Créer une nouvelle table</div>
-        <input id="cdmCreateName" type="text" placeholder="Nom de la partie..." style="width:100%;background:var(--panel2);border:1px solid var(--line-bright);border-radius:8px;padding:7px 10px;margin-bottom:8px">
-        <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-bottom:8px">
-          <input id="cdmCreateKeepLocal" type="checkbox" checked style="width:auto">
-          <span>Partir de l’état actuel affiché à l’écran</span>
-        </label>
-        <button type="button" class="btn primary sm" onclick="createSharedRoom()">Créer et partager</button>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div>
+        <label for="cdmCreateName" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px">Nom de la table</label>
+        <input id="cdmCreateName" type="text" placeholder="Ex. : Campagne Paris 1890" style="width:100%;background:var(--panel);border:1px solid var(--line-bright);border-radius:8px;padding:8px 10px">
       </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)">
+        <input id="cdmCreateKeepLocal" type="checkbox" style="width:auto">
+        <span>Importer les données locales actuelles dans cette nouvelle table</span>
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+        <button type="button" class="btn sm" onclick="closeRoomModal()">Annuler</button>
+        <button type="button" class="btn primary sm" onclick="createSharedRoom()">Créer</button>
+      </div>
+    </div>
+  `;
+  setTimeout(() => document.getElementById("cdmCreateName")?.focus(), 20);
+}
 
-      <div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px">
-        <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px">Rejoindre une table existante</div>
-        <select id="cdmOpenTables" style="width:100%;background:var(--panel2);border:1px solid var(--line-bright);border-radius:8px;padding:7px 10px;margin-bottom:8px" onchange="if(this.value) document.getElementById('cdmJoinCode').value=this.value">
+async function openJoinModal() {
+  const modal = document.getElementById("roomModal");
+  const body = document.getElementById("roomModalBody");
+  document.getElementById("roomModalTitle").textContent = "Rejoindre une table";
+  modal.classList.remove("hidden");
+  body.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div>
+        <label for="cdmOpenTables" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px">Tables ouvertes</label>
+        <select id="cdmOpenTables" style="width:100%;background:var(--panel);border:1px solid var(--line-bright);border-radius:8px;padding:8px 10px" onchange="if(this.value) document.getElementById('cdmJoinCode').value=this.value">
           <option value="">Chargement des tables...</option>
         </select>
-        <div style="display:flex;gap:8px">
-          <input id="cdmJoinCode" type="text" maxlength="10" placeholder="Code (ex. ABC123)" style="flex:1;background:var(--panel2);border:1px solid var(--line-bright);border-radius:8px;padding:7px 10px;text-transform:uppercase;font-family:monospace">
-          <button type="button" class="btn primary sm" onclick="joinSharedRoom()">Rejoindre</button>
-        </div>
       </div>
-
-      <div style="display:flex;justify-content:flex-end">
+      <div>
+        <label for="cdmJoinCode" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px">Code de la table</label>
+        <input id="cdmJoinCode" type="text" maxlength="10" placeholder="ABC123" style="width:100%;background:var(--panel);border:1px solid var(--line-bright);border-radius:8px;padding:8px 10px;text-transform:uppercase;font-family:monospace">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
         <button type="button" class="btn sm" onclick="closeRoomModal()">Annuler</button>
+        <button type="button" class="btn primary sm" onclick="joinSharedRoom()">Rejoindre</button>
       </div>
     </div>
   `;
 
   try {
+    await ensureAuth();
     const { data, error } = await supabase
       .from("cdm_tables")
       .select("id,name,join_code,updated_at")
@@ -1711,12 +1804,15 @@ async function openRoomModal() {
     const sel = document.getElementById("cdmOpenTables");
     if (!sel) return;
     if (error) {
-      sel.innerHTML = `<option value="">Backend non configuré (${esc(error.message)})</option>`;
+      sel.innerHTML = `<option value="">Erreur : ${esc(error.message)}</option>`;
       return;
     }
     sel.innerHTML = `<option value="">— Choisir une table ouverte —</option>` +
       (data || []).map(t => `<option value="${esc(t.join_code)}">${esc(t.name)} (${esc(t.join_code)})</option>`).join("");
-  } catch {}
+  } catch (e) {
+    const sel = document.getElementById("cdmOpenTables");
+    if (sel) sel.innerHTML = `<option value="">Impossible de charger les tables</option>`;
+  }
 }
 
 async function ensureAuth() {
@@ -1780,21 +1876,79 @@ async function enterSharedRoom(row) {
   const localActive = localStorage.getItem(`cdm_active_spirit_${roomId}`) || state.activeSpiritId;
   state = mergeWithDefaults({ ...(row.state || {}), activeSpiritId: localActive });
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  showRoomView();
   renderAll();
   await startRealtime(roomId);
 }
 
-async function leaveSharedRoom() {
+function showHomeView() {
+  document.getElementById("homeView")?.classList.remove("hidden");
+  document.getElementById("roomView")?.classList.add("hidden");
+  updateResumeButton();
+}
+
+function showRoomView() {
+  document.getElementById("homeView")?.classList.add("hidden");
+  document.getElementById("roomView")?.classList.remove("hidden");
+}
+
+function enterLocalMode() {
+  roomId = null;
+  roomCode = null;
+  roomName = null;
+  roomVersion = 0;
+  onlineCount = 1;
+  showRoomView();
+  renderAll();
+}
+
+function updateResumeButton() {
+  const btn = document.getElementById("resumeBtn");
+  if (!btn) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem(ROOM_STORAGE_KEY) || "null");
+    if (saved?.id && saved?.code) {
+      btn.textContent = `Revenir à ma table (${saved.name || "Table"} · ${saved.code})`;
+      btn.classList.remove("hidden");
+      return;
+    }
+  } catch {}
+  btn.classList.add("hidden");
+}
+
+async function resumeSharedRoom() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ROOM_STORAGE_KEY) || "null");
+    if (!saved?.id) return;
+    await ensureAuth();
+    const { data, error } = await supabase.from("cdm_tables").select("*").eq("id", saved.id).single();
+    if (error || !data) {
+      localStorage.removeItem(ROOM_STORAGE_KEY);
+      updateResumeButton();
+      throw new Error("Cette table n’existe plus.");
+    }
+    await enterSharedRoom(data);
+    showToast(`Reconnecté à « ${data.name} »`);
+  } catch (e) {
+    alert("Reconnexion impossible : " + (e?.message || e));
+  }
+}
+
+async function leaveToHome() {
   await stopRealtime();
   roomId = null;
   roomCode = null;
   roomName = null;
   roomVersion = 0;
   onlineCount = 1;
+  showHomeView();
+}
+
+async function leaveSharedRoom() {
   localStorage.removeItem(ROOM_STORAGE_KEY);
   closeRoomModal();
-  updateRoomStatusBtn();
-  showToast("Retour en mode local.");
+  await leaveToHome();
+  showToast("Table quittée.");
 }
 
 async function startRealtime(id) {
@@ -1838,20 +1992,12 @@ async function stopRealtime() {
 }
 
 async function initApp() {
+  showHomeView();
   renderAll();
   try {
-    const savedRoom = JSON.parse(localStorage.getItem(ROOM_STORAGE_KEY) || "null");
-    if (savedRoom?.id && savedRoom?.code) {
-      await ensureAuth();
-      const { data, error } = await supabase.from("cdm_tables").select("*").eq("id", savedRoom.id).single();
-      if (!error && data) {
-        await enterSharedRoom(data);
-      } else {
-        localStorage.removeItem(ROOM_STORAGE_KEY);
-      }
-    }
+    await ensureAuth();
   } catch (e) {
-    console.warn("[CDM Collectif] Reconnexion auto ignorée :", e?.message || e);
+    console.warn("[CDM Collectif] Auth anonyme :", e?.message || e);
   }
 }
 
@@ -1861,7 +2007,8 @@ Object.assign(window, {
   setBodyAttribute, addAcquis, updateAcquisLabel, setAcquisValue, removeAcquis,
   updateCollectiveXp, toggleWound, updateZoneProtection, updateBodyField,
   exportJson, triggerImport, importJson, resetAll,
-  openRoomModal, closeRoomModal, createSharedRoom, joinSharedRoom, leaveSharedRoom
+  openRoomModal, closeRoomModal, openCreateModal, openJoinModal,
+  createSharedRoom, joinSharedRoom, resumeSharedRoom, enterLocalMode, leaveToHome, leaveSharedRoom
 });
 
 initApp();
