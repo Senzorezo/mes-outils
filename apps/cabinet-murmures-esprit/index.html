@@ -56,9 +56,16 @@ button{cursor:pointer}
   max-width:1100px;margin:0 auto;
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
 }
-.brand{display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;flex:1 1 280px;min-width:0}
+.brand > div{flex:1;min-width:0}
 .brand-title{font-family:var(--font-display);font-weight:800;font-size:15.5px;color:var(--gold-bright);letter-spacing:.05em}
-#headerNameInput{font-family:var(--font-display);letter-spacing:.04em}
+#headerNameInput{
+  font-family:var(--font-display);letter-spacing:.04em;
+  background:transparent;border:1px solid transparent;border-radius:6px;
+  padding:2px 6px;font-weight:800;font-size:15.5px;line-height:1.3;
+  color:var(--gold-bright);width:100%;min-height:0;resize:none;overflow:hidden;
+  box-shadow:none;display:block;
+}
 .brand-sub{font-size:11.5px;color:var(--ink-muted);font-style:italic}
 .header-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .stat-pill{
@@ -271,7 +278,7 @@ label.field-label{display:block;font-size:11px;font-weight:700;color:var(--gold)
       <span style="font-size:20px">🕯️</span>
       <div>
         <div class="brand-title" id="headerTitle">Cabinet des Murmures — Esprit</div>
-        <input id="headerNameInput" type="text" class="hidden" placeholder="Nom de l'Esprit..." style="background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 6px;font-weight:900;font-size:15px;color:var(--gold);width:auto;min-width:180px" oninput="spirit.name=this.value;saveSpirit()" onfocus="this.style.borderColor='var(--gold)';this.style.background='var(--panel)'" onblur="this.style.borderColor='transparent';this.style.background='transparent'">
+        <textarea id="headerNameInput" rows="1" class="hidden" placeholder="Nom de l'Esprit..." oninput="spirit.name=this.value;autoSizeHeaderName(this);saveSpirit()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onfocus="this.style.borderColor='var(--gold)';this.style.background='var(--panel)'" onblur="this.style.borderColor='transparent';this.style.background='transparent'"></textarea>
         <div class="brand-sub" id="headerSub">Création &amp; Suivi d'Esprit</div>
       </div>
     </div>
@@ -591,6 +598,12 @@ function showScreen(id) {
   updateHeader();
 }
 
+function autoSizeHeaderName(el) {
+  if (!el) return;
+  el.style.height = "auto";
+  el.style.height = el.scrollHeight + "px";
+}
+
 function updateHeader() {
   const titleEl = document.getElementById("headerTitle");
   const nameInput = document.getElementById("headerNameInput");
@@ -599,6 +612,7 @@ function updateHeader() {
     titleEl.classList.add("hidden");
     nameInput.classList.remove("hidden");
     if (document.activeElement !== nameInput) nameInput.value = spirit.name || "Esprit sans nom";
+    autoSizeHeaderName(nameInput);
     subEl.textContent = "Fiche d'Esprit";
     document.getElementById("hdrPerisprit").textContent = `${spirit.perisprit} / 9`;
     document.getElementById("hdrXp").textContent = String(spirit.xp?.available || 0);
