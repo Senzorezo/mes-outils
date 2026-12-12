@@ -255,7 +255,7 @@ label.field-label{display:block;font-size:11px;font-weight:700;color:var(--gold)
   padding:6px 10px;
 }
 .bottom-nav-inner{
-  max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+  max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;
 }
 .nav-tab-btn{
   border:1px solid transparent;background:transparent;color:var(--ink-muted);
@@ -462,7 +462,12 @@ label.field-label{display:block;font-size:11px;font-weight:700;color:var(--gold)
     </div>
   </section>
 
-  <!-- 6. OPTIONS -->
+  <!-- 6. MJ -->
+  <section id="screen-gm" class="screen">
+    <div id="gmPowerDistBody"></div>
+  </section>
+
+  <!-- 7. OPTIONS -->
   <section id="screen-options" class="screen">
     <div class="card">
       <div class="card-header"><h3>Gestion &amp; Sauvegarde</h3></div>
@@ -489,6 +494,9 @@ label.field-label{display:block;font-size:11px;font-weight:700;color:var(--gold)
     </button>
     <button class="nav-tab-btn" data-screen="screen-xp" type="button" onclick="showScreen('screen-xp')">
       <span>✧</span><span>PX</span>
+    </button>
+    <button class="nav-tab-btn" data-screen="screen-gm" type="button" onclick="showScreen('screen-gm')">
+      <span>🗝</span><span>MJ</span>
     </button>
     <button class="nav-tab-btn" data-screen="screen-options" type="button" onclick="showScreen('screen-options')">
       <span>⚙</span><span>Options</span>
@@ -596,6 +604,7 @@ function showScreen(id) {
   if (id === "screen-powers") renderPowersView();
   if (id === "screen-notes") renderNotesView();
   if (id === "screen-xp") renderXpView();
+  if (id === "screen-gm") renderGmView();
   updateHeader();
 }
 
@@ -1074,15 +1083,33 @@ function pickRoutineSuggestion(aspectId, text) {
 }
 
 // ÉTAPE 5 : RÉPARTITION DES POUVOIRS + CATALOGUE SYNTHÉTIQUE POUR INFO
+const POWER_DIST_PRESETS = [
+  { dist: "3,2,1", title: "Classique équilibré",     note: "Privilégie les pouvoirs peu coûteux (1 Périsprit) tout en gardant 1 pouvoir majeur." },
+  { dist: "3,1,2", title: "Extrêmes (Niv. 1 & 3)",   note: "Beaucoup de petits pouvoirs utilitaires et 2 pouvoirs majeurs très puissants." },
+  { dist: "2,3,1", title: "Polyvalent intermédiaire",note: "Axé sur les pouvoirs tactiques de Niveau 2 (2 Périsprit)." },
+  { dist: "1,3,2", title: "Puissance soutenue",      note: "Peu de pouvoirs mineurs, forte présence en Niveaux 2 et 3." },
+  { dist: "2,1,3", title: "Prodige surnaturel",      note: "3 pouvoirs majeurs dévastateurs (coût élevé en Périsprit)." },
+  { dist: "1,2,3", title: "Maître de l’au-delà",     note: "Orientation maximale vers les pouvoirs de haut niveau (coût élevé en Périsprit)." }
+];
+
+function renderPowerDistCards(curDist, onClickFn) {
+  return POWER_DIST_PRESETS.map(pr => {
+    const [a, b, d] = pr.dist.split(",");
+    const active = curDist === pr.dist;
+    return `
+      <button type="button" class="profile-card ${active ? "selected" : ""}" onclick="${onClickFn}('${pr.dist}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
+          <strong>${esc(pr.title)}</strong>
+          <span class="badge ${active ? "gold" : ""}">${a} / ${b} / ${d}</span>
+        </div>
+        <small style="margin:0 0 4px;color:var(--gold)">Niv. 1 : <strong>${a}</strong> · Niv. 2 : <strong>${b}</strong> · Niv. 3 : <strong>${d}</strong></small>
+        <small>${esc(pr.note)}</small>
+      </button>
+    `;
+  }).join("");
+}
+
 function renderWizStepPowerDist(c) {
-  const presets = [
-    { dist: "3,2,1", title: "Classique équilibré",     note: "Privilégie les pouvoirs peu coûteux (1 Périsprit) tout en gardant 1 pouvoir majeur." },
-    { dist: "3,1,2", title: "Extrêmes (Niv. 1 & 3)",   note: "Beaucoup de petits pouvoirs utilitaires et 2 pouvoirs majeurs très puissants." },
-    { dist: "2,3,1", title: "Polyvalent intermédiaire",note: "Axé sur les pouvoirs tactiques de Niveau 2 (2 Périsprit)." },
-    { dist: "1,3,2", title: "Puissance soutenue",      note: "Peu de pouvoirs mineurs, forte présence en Niveaux 2 et 3." },
-    { dist: "2,1,3", title: "Prodige surnaturel",      note: "3 pouvoirs majeurs dévastateurs (coût élevé en Périsprit)." },
-    { dist: "1,2,3", title: "Maître de l’au-delà",     note: "Orientation maximale vers les pouvoirs de haut niveau (coût élevé en Périsprit)." }
-  ];
   const curDist = spirit.powerDist.join(",");
   const [n1, n2, n3] = spirit.powerDist;
 
@@ -1115,20 +1142,7 @@ function renderWizStepPowerDist(c) {
 
       <label class="field-label">Sélectionnez l’une des 6 répartitions autorisées :</label>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px">
-        ${presets.map(pr => {
-          const [a, b, d] = pr.dist.split(",");
-          const active = curDist === pr.dist;
-          return `
-            <button type="button" class="profile-card ${active ? "selected" : ""}" onclick="setPowerDist('${pr.dist}')">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
-                <strong>${esc(pr.title)}</strong>
-                <span class="badge ${active ? "gold" : ""}">${a} / ${b} / ${d}</span>
-              </div>
-              <small style="margin:0 0 4px;color:var(--gold)">Niv. 1 : <strong>${a}</strong> · Niv. 2 : <strong>${b}</strong> · Niv. 3 : <strong>${d}</strong></small>
-              <small>${esc(pr.note)}</small>
-            </button>
-          `;
-        }).join("")}
+        ${renderPowerDistCards(curDist, "setPowerDist")}
       </div>
     </div>
 
@@ -1158,8 +1172,7 @@ function renderWizStepPowerDist(c) {
   `;
 }
 
-function setPowerDist(distStr) {
-  const [n1, n2, n3] = distStr.split(",").map(Number);
+function applyPowerDist(n1, n2, n3) {
   spirit.powerDist = [n1, n2, n3];
   const slots = [];
   for (let i = 0; i < n1; i++) slots.push({ level: 1, id: "" });
@@ -1167,7 +1180,73 @@ function setPowerDist(distStr) {
   for (let i = 0; i < n3; i++) slots.push({ level: 3, id: "" });
   spirit.powers = slots;
   saveSpirit();
+}
+
+function setPowerDist(distStr) {
+  const [n1, n2, n3] = distStr.split(",").map(Number);
+  applyPowerDist(n1, n2, n3);
   renderWizard();
+}
+
+function setGmPowerDist(distStr) {
+  const [n1, n2, n3] = distStr.split(",").map(Number);
+  applyPowerDist(n1, n2, n3);
+  renderGmView();
+}
+
+function applyGmCustomPowerDist() {
+  const n1 = Math.max(0, Math.floor(Number(document.getElementById("gmPow1").value) || 0));
+  const n2 = Math.max(0, Math.floor(Number(document.getElementById("gmPow2").value) || 0));
+  const n3 = Math.max(0, Math.floor(Number(document.getElementById("gmPow3").value) || 0));
+  applyPowerDist(n1, n2, n3);
+  renderGmView();
+}
+
+function renderGmView() {
+  const body = document.getElementById("gmPowerDistBody");
+  if (!body) return;
+  const curDist = (spirit.powerDist || [3, 2, 1]).join(",");
+  const [n1, n2, n3] = spirit.powerDist || [3, 2, 1];
+  const selectedCount = (spirit.powers || []).filter(p => p.id).length;
+
+  body.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>Outils MJ — Répartition des Pouvoirs</h3>
+          <small class="card-sub">Modifiez la répartition des emplacements de pouvoirs. Si des pouvoirs étaient déjà sélectionnés, ils seront automatiquement vidés.</small>
+        </div>
+        <span class="badge gold">Actuelle : ${n1} / ${n2} / ${n3}</span>
+      </div>
+      ${selectedCount > 0 ? `
+        <div style="background:rgba(138,36,36,.18);border:1px solid var(--crimson-bright);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;color:#ffd4d4">
+          ⚠️ <strong>${selectedCount}</strong> pouvoir${selectedCount > 1 ? "s" : ""} actuellement sélectionné${selectedCount > 1 ? "s" : ""} : modifier la répartition videra la sélection en cours.
+        </div>
+      ` : ""}
+      <label class="field-label">Répartitions officielles (6 pouvoirs) :</label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-bottom:16px">
+        ${renderPowerDistCards(curDist, "setGmPowerDist")}
+      </div>
+      <div style="border-top:1px solid var(--line);padding-top:12px">
+        <label class="field-label">Répartition libre (hors standard) :</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+          <div style="width:110px">
+            <label class="field-label" style="color:var(--ink-muted)">Niveau 1</label>
+            <input id="gmPow1" type="number" min="0" max="12" value="${n1}">
+          </div>
+          <div style="width:110px">
+            <label class="field-label" style="color:var(--ink-muted)">Niveau 2</label>
+            <input id="gmPow2" type="number" min="0" max="12" value="${n2}">
+          </div>
+          <div style="width:110px">
+            <label class="field-label" style="color:var(--ink-muted)">Niveau 3</label>
+            <input id="gmPow3" type="number" min="0" max="12" value="${n3}">
+          </div>
+          <button type="button" class="btn gold" onclick="applyGmCustomPowerDist()">Appliquer cette répartition</button>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 function rollRandomPower(slotIdx) {
