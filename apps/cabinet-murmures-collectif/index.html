@@ -450,7 +450,7 @@ button{cursor:pointer}
 /* ATTRIBUTES */
 .attrs-grid{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(188px,1fr));
+  grid-template-columns:repeat(auto-fit,minmax(215px,1fr));
   gap:8px 10px;
 }
 .attr-row{
@@ -483,7 +483,7 @@ button{cursor:pointer}
   background:var(--panel2);
   color:var(--muted);
   border-radius:6px;
-  padding:3px 7px;
+  padding:3px 6px;
   font-size:11.5px;
   font-weight:800;
 }
@@ -886,7 +886,7 @@ button{cursor:pointer}
       <div class="card">
         <h2 class="card-title">
           <span>Attributs</span>
-          <small style="color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0">Valeur de 0 à +3</small>
+          <small style="color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0">Valeur de 0 à +4</small>
         </h2>
         <div class="attrs-grid" id="attributesGrid"></div>
       </div>
@@ -1486,7 +1486,7 @@ function renderAttributes() {
       <div class="attr-row">
         <span class="attr-name">${esc(attr.label)}</span>
         <div class="attr-pills">
-          ${[0, 1, 2, 3].map(n => `
+          ${[0, 1, 2, 3, 4].map(n => `
             <button type="button" class="attr-pill ${val === n ? "active" : ""}" onclick="setBodyAttribute('${attr.id}', ${n})">${n === 0 ? "0" : `+${n}`}</button>
           `).join("")}
         </div>
