@@ -266,7 +266,11 @@
     const SUPABASE_ANON_KEY = "sb_publishable_58I51sY7Y_JFu3tDuo7xmw_L4EvC_sq";
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const MJ_USER_ID = "32e1a34a-819e-440b-b8d3-226ca8276d73";
+    const MJ_USER_IDS = new Set([
+      "32e1a34a-819e-440b-b8d3-226ca8276d73",
+      "11176f45-1872-4819-9652-00486dbd4472"
+    ]);
+    const estCompteMJ = (user) => !!user?.id && MJ_USER_IDS.has(user.id);
 
     // États de l'application
     let campagneActiveId = null;
@@ -357,7 +361,7 @@
 
     async function actualiserSessionMJ() {
       const { data: { session } } = await supabaseClient.auth.getSession();
-      estModeMJ = !!session?.user && session.user.id === MJ_USER_ID;
+      estModeMJ = estCompteMJ(session?.user);
 
       if (session?.user && !estModeMJ) {
         await supabaseClient.auth.signOut();
@@ -400,7 +404,7 @@
 
         if (error) throw error;
 
-        if (!data?.user || data.user.id !== MJ_USER_ID) {
+        if (!estCompteMJ(data?.user)) {
           await supabaseClient.auth.signOut();
           throw new Error("Ce compte n'est pas autorisé pour le mode MJ.");
         }
@@ -418,7 +422,7 @@
     });
 
     supabaseClient.auth.onAuthStateChange((_event, session) => {
-      const nouveauStatut = !!session?.user && session.user.id === MJ_USER_ID;
+      const nouveauStatut = estCompteMJ(session?.user);
       if (nouveauStatut !== estModeMJ) {
         estModeMJ = nouveauStatut;
         gererAffichageModeMJ();
