@@ -291,6 +291,12 @@ tr:hover td{background:rgba(255,255,255,.03)}
 @keyframes detailAppear{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
 @keyframes ambientReveal{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.result.revealed .gem,.result.revealed .gem-area>:not(.gem),.result.revealed::after,.result.revealing .gem,.sparkles span{animation:none!important}button{transition:none}}
+
+/* Retour au portail des outils de SenZo */
+.senzo-portal { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; gap:5px; padding:7px 10px; border:1px solid currentColor; border-radius:7px; color:#dfbd74; background:transparent; font:700 12px/1.3 system-ui,sans-serif; text-decoration:none; white-space:nowrap; }
+.senzo-portal:hover { background:color-mix(in srgb,currentColor 13%,transparent); text-decoration:none; }
+.senzo-portal:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+
 </style>
 </head>
 <body>
@@ -298,6 +304,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
   <div class="app">
     <section class="frame">
       <div class="header">
+        <a class="senzo-portal" href="../../index.html" style="margin-bottom:12px;">← Mes outils</a>
         <div class="kicker">Fabula Ultima · Les Vestiges</div>
         <h1>Tirage de cristal</h1>
         <p class="sub">Commun · Rare · Épique</p>
