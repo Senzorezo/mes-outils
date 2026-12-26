@@ -68,7 +68,16 @@ label{display:block;font-size:.72rem;font-weight:750;color:#c5d0d9;margin:9px 0 
 .cdm-embellie{color:var(--accent2)!important}
 .cdm-zero{color:var(--muted)!important}
 </style>
-</head>
+<style>
+html.sheet-folded,html.sheet-folded body{background:transparent!important;overflow:hidden!important}
+.sheet-folded body>:not(#toast):not(.prior-roll):not(#dice3dOverlay){display:none!important}
+.sheet-folded body:before,.sheet-folded body:after{display:none!important}
+.history-portrait{width:44px;height:52px;flex:none;object-fit:cover;border-radius:6px;align-self:center}
+.history-portrait+div{flex:1;min-width:0;overflow-wrap:anywhere}
+.roll-with-portrait{display:flex;align-items:center;gap:12px}
+.roll-with-portrait>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.roll-with-portrait img{width:clamp(70px,22vw,110px);height:clamp(90px,27vw,134px);border-radius:8px;object-fit:cover}
+</style></head>
 <body>
 <header>
   <div class="brand">🎲 Universal Dice Roller<small id="headerSub"></small></div>
@@ -251,6 +260,15 @@ window.closeRollToast=closeRollToast;
 function showRollToast(r){
  r=normalizeRollForDisplay(r);
  const t=$("toast");
+ if(t.classList.contains("show")&&t.querySelector(".toast-total")&&(sheetPort||r.metadata?.tda_sheet)){
+   document.querySelector(".prior-roll")?.remove()
+   const prior=document.createElement("div")
+   prior.className="toast show prior-roll"
+   while(t.firstChild)prior.appendChild(t.firstChild)
+   prior.onclick=()=>prior.remove()
+   document.body.append(prior)
+   setTimeout(()=>prior.remove(),4400)
+ }
  t.onclick=closeRollToast;
  t.setAttribute("title","Cliquer pour fermer");
  const who=r.character_name||r.player_name||"Participant";
@@ -346,6 +364,7 @@ function showRollToast(r){
      ${r.metadata?.reroll?`<div class="toast-detail">${Number(r.metadata?.rerolled_count||0)} dé(s) relancé(s)</div>`:""}`;
  }
 
+ attachPortrait(t,r);
  // Barre de durée : elle est ajoutée après le contenu propre à chaque système.
  // La réinsertion du nœud à chaque toast redémarre proprement l'animation.
  const progress=document.createElement("div");
@@ -358,6 +377,8 @@ function showRollToast(r){
  // arrivent presque simultanément.
  void progress.offsetWidth;
  t.classList.add("show");
+ const prior=document.querySelector(".prior-roll")
+ if(prior)prior.style.bottom=(t.offsetHeight+36)+"px"
  clearTimeout(window.__tt);
  window.__tt=setTimeout(closeRollToast,6500);
 }
@@ -1097,6 +1118,87 @@ function runCoreSelfChecks(){
  return failures;
 }
 
+// The Darkest Age opens the real roller in a dedicated panel. Only a
+// MessagePort from the embedding page can request a public sheet roll.
+let sheetPort=null,sheetProfile=null,sheetPortrait=null,sheetTable=null
+function fillSheetIdentity(scope){
+ if(!sheetProfile)return
+ const field=$(scope+"CharacterName")
+ if(!field)return
+ field.value=sheetProfile.name
+ field.readOnly=true
+ const file=$(scope+"AvatarFile")
+ file.hidden=true
+ file.previousElementSibling.textContent="Le portrait se modifie sur votre fiche."
+}
+function sheetStatus(status){
+ sheetPort?.postMessage({type:"status",status,room:channelName,channel:channelId})
+}
+function portraitForRoll(r){
+ const candidate=r.metadata?.tda_sheet
+  ? r.metadata.tda_portrait
+  : participants.find(p=>p.id===r.metadata?.participant_id || (r.user_id && p.assigned_user_id===r.user_id))?.avatar_url
+ if(typeof candidate!=="string"||!candidate)return ""
+ const prefix=supabase.storage.from(PORTRAIT_BUCKET).getPublicUrl("").data.publicUrl.replace(/\/?$/,"/")
+ try{
+  const url=new URL(candidate)
+  return url.href.startsWith(prefix)&&url.protocol==="https:"?url.href:""
+ }catch{return ""}
+}
+function attachPortrait(t,r){
+ const url=portraitForRoll(r)
+ if(!url)return
+ const body=document.createElement("div")
+ body.className="roll-with-portrait"
+ const copy=document.createElement("div")
+ while(t.firstChild)copy.append(t.firstChild)
+ const img=new Image()
+ img.alt=""
+ img.onload=()=>{if(body.isConnected)body.prepend(img)}
+ img.src=url
+ body.append(copy)
+ t.append(body)
+}
+async function sheetMetadata(){
+ const profile=sheetProfile
+ if(!profile)return {}
+ if(profile.picture&&!sheetPortrait){
+  const upload=uploadParticipantPortrait(profile.picture).then(file=>file.url)
+  sheetPortrait=upload
+  upload.catch(()=>{if(sheetPortrait===upload)sheetPortrait=null})
+ }
+ const url=profile.picture?await sheetPortrait:null
+ if(profile!==sheetProfile)throw new Error("Le personnage a changé. Relancez le jet.")
+ return {tda_sheet:true,tda_name:profile.name,...(url?{tda_portrait:url}:{})}
+}
+if(parent!==window && location.hash==="#tda"){
+ window.addEventListener("message",e=>{
+  if(e.source!==parent||(e.origin!==location.origin && !(location.protocol==="file:" && e.origin==="null"))||e.data!=="tda-connect"||!e.ports[0]||sheetPort)return
+  sheetPort=e.ports[0]
+  sheetPort.onmessage=async({data:m})=>{
+   if(m.type==="refresh"){if(sheetTable===channelId&&sheetTable)await loadHistory();return}
+   if(m.type==="panel"){
+    document.documentElement.classList.toggle("sheet-folded",!m.open)
+    return
+   }
+   if(m.type==="profile"){
+    if(m.picture!==undefined)sheetPortrait=null
+    sheetProfile={name:String(m.name||"Sans nom").slice(0,120),picture:m.picture===undefined?sheetProfile?.picture:m.picture}
+    return
+   }
+   if(m.type!=="roll")return
+   try{
+    if(!sheetTable||sheetTable!==channelId||m.channel!==channelId)throw new Error("La table n’est plus connectée.")
+    if(!Array.isArray(m.groups)||!m.groups.length||m.groups.length>4||!m.groups.every(g=>Number.isInteger(g.count)&&g.count>0&&g.count<=20&&[2,3,4,6,8,10,12,20,100].includes(g.sides)&&Number.isInteger(g.modifier)&&Math.abs(g.modifier)<=999))throw new Error("Dés invalides.")
+    const dice=m.groups.map((g,i)=>({label:"Dés "+(i+1),count:g.count,sides:g.sides,sign:1}))
+    const r=await window.sendRoll(dice,String(m.label).slice(0,100),0,{generic_groups:m.groups,visibility:"public"},"generic",true)
+    sheetPort.postMessage({id:m.id,values:r.dice.flatMap(g=>g.results)})
+   }catch(error){sheetPort.postMessage({id:m.id,error:error.message||"Jet impossible"})}
+  }
+  sheetInit.then(ok=>sheetStatus(ok?"ready":"failed"))
+ })
+}
+
 async function init(){
   runCoreSelfChecks();
   renderDice3DPersonalControls();
@@ -1140,6 +1242,7 @@ function resetRoomVisualState(){
 }
 
 function clearRoomState({keepViews=false}={}){
+ document.querySelector(".prior-roll")?.remove();sheetTable=null;sheetStatus("left");
  localStorage.removeItem("udr_room");
  channelId=null;
  joinCode=null;
@@ -1179,13 +1282,14 @@ function systemOptions(){
    .map(([k,v])=>`<option value="${k}"${k==="generic"?" selected":""}>${esc(v.label)}</option>`).join("")
 }
 
-window.openCreate=()=>modal("Créer une table",`
+window.openCreate=()=>{modal("Créer une table",`
 <label>Nom de la table</label><input id="createTableName" placeholder="Ma table">
 <label>Système de jeu</label><select id="createSystem">${systemOptions()}</select>
 <label>Nom du joueur</label><input id="createDisplayName" placeholder="Votre prénom / pseudo">
 <label><input id="createIsGm" type="checkbox" style="width:auto" onchange="toggleRoleFields('create')"> Je suis MJ</label>
 <div id="createPlayerFields"><label>Nom du personnage</label><input id="createCharacterName" placeholder="Nom du personnage"><label>Portrait du personnage (facultatif)</label><input id="createAvatarFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
 <div class="actions"><button class="btn primary" onclick="createRoom()">Créer</button><button class="btn" onclick="closeModal()">Annuler</button></div>`);
+ fillSheetIdentity("create");};
 
 window.openJoin=async()=>{
  modal("Rejoindre une table",`
@@ -1204,6 +1308,7 @@ window.openJoin=async()=>{
  <label><input id="joinIsGm" type="checkbox" style="width:auto" onchange="toggleRoleFields('join')"> Je suis MJ</label>
  <div id="joinPlayerFields"><label>Nom du personnage</label><input id="joinCharacterName" placeholder="Nom du personnage"><label>Portrait du personnage (facultatif)</label><input id="joinAvatarFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
  <div class="actions"><button class="btn primary" onclick="joinRoom()">Rejoindre</button><button class="btn" onclick="closeModal()">Annuler</button></div>`);
+ fillSheetIdentity("join");
  await loadOpenTables();
 };
 
@@ -1285,6 +1390,7 @@ window.joinRoom=async()=>{
 };
 
 async function enterRoom(id,code,name,system,role){
+ sheetTable=null;sheetStatus("connecting");
  await stopRealtime();
  resetRoomVisualState();
 
@@ -1687,7 +1793,7 @@ function currentDice(){
  }
  return [{label:"Dés",count:Number($("diceCount").value),sides:Number($("diceSides").value),sign:1}];
 }
-window.sendRoll=async(diceOverride=null,nameOverride=null,modOverride=null,metadataOverride=null,rollTypeOverride=null)=>{
+window.sendRoll=async(diceOverride=null,nameOverride=null,modOverride=null,metadataOverride=null,rollTypeOverride=null,fromSheet=false)=>{
  try{
   const effectiveSystem=rollTypeOverride || (rollMode==="generic"?"generic":gameSystem);
   const litmConfig=effectiveSystem==="legend_in_the_mist" && !metadataOverride
@@ -1729,6 +1835,10 @@ window.sendRoll=async(diceOverride=null,nameOverride=null,modOverride=null,metad
     validateL5(dice,metadata);
   }
   const roomAtLaunch=channelId;
+  if(sheetProfile){
+    Object.assign(metadata,await sheetMetadata())
+    if(roomAtLaunch!==channelId)throw new Error("La table a changé.")
+  }
   // Le participant persistant est l'identité fonctionnelle du lanceur. Cela
   // permet à un joueur réattribué par le MJ de retrouver aussi ses anciens jets privés.
   metadata.participant_id=myProfile?.id||metadata.participant_id||null;
@@ -1802,7 +1912,8 @@ window.sendRoll=async(diceOverride=null,nameOverride=null,modOverride=null,metad
   }else{
     processIncomingRoll(initialRoll,true);
   }
- }catch(e){alert("Jet impossible : "+(e.message||e))}
+  return initialRoll;
+ }catch(e){if(fromSheet)throw e;alert("Jet impossible : "+(e.message||e))}
 };
 
 window.rememberL5Nd=value=>{l5DraftNd=value};
@@ -2447,6 +2558,7 @@ function normalizeStoredRollRecord(r){
     && (out.roll_type==="l5a" || (out.metadata.l5_keep!=null && !out.metadata.generic_groups))){
    out.metadata={...out.metadata,game_system_key:"l5a"};
  }
+ if(out.metadata.tda_sheet && typeof out.metadata.tda_name==="string") out.character_name=out.metadata.tda_name;
  if(!Array.isArray(out.dice)) out.dice=[];
  return out;
 }
@@ -3353,7 +3465,8 @@ window.saveMyProfile=async()=>{
 };
 
 async function loadHistory(){
- const {data,error}=await supabase.from("dice_rolls").select("*").eq("channel_id",channelId).order("created_at",{ascending:false}).limit(50);if(error)return;
+ const requestedRoom=channelId;
+ const {data,error}=await supabase.from("dice_rolls").select("*").eq("channel_id",channelId).order("created_at",{ascending:false}).limit(50);if(error||channelId!==requestedRoom)return;
  const normalized=(data||[]).map(normalizeStoredRollRecord).map(normalizeRollForDisplay).map(r=>{
    const owner=participants.find(p=>String(p.id)===String(r.metadata?.participant_id||""));
    return owner?{...r,player_name:owner.display_name,character_name:owner.character_name||r.character_name}:r;
@@ -3382,8 +3495,26 @@ async function loadHistory(){
  });
  renderHistory();
 }
+function shareRollHistory(){
+ if(!sheetPort||!sheetTable||sheetTable!==channelId)return
+ const cards=$("history").children
+ const rows=[]
+ history.forEach((r,i)=>{
+  if(!canViewRollLocally(r)||r.channel_id&&r.channel_id!==channelId)return
+  rows.push({
+    portrait:portraitForRoll(r),
+    who:r.metadata?.tda_name||r.character_name||r.player_name||"Participant",
+    label:rerollPrefix(r)+(r.roll_name||"Jet"),
+    total:cards[i]?.querySelector(".roll-total")?.textContent?.trim()||String(r.total??"—"),
+    config:rollConfigText(r),
+    faces:(r.dice||[]).map(g=>(g.results||[]).join(" · ")).join(" / "),
+    date:r.created_at
+  })
+ })
+ sheetPort.postMessage({type:"history",channel:channelId,rows})
+}
 function renderHistory(){
- if(!history.length){$("history").innerHTML=`<div class="muted">Aucun jet.</div>`;return;}
+ if(!history.length){shareRollHistory();$("history").innerHTML=`<div class="muted">Aucun jet.</div>`;return;}
  $("history").innerHTML=history.map(r=>{
    const rollSystem=r.metadata?.game_system_key||r.roll_type||"generic";
    if(rollSystem==="l5a"){
@@ -3466,6 +3597,19 @@ function renderHistory(){
    }
    return `<div class="roll"><div class="roll-head"><div><div class="roll-title">${rerollPrefix(r)}${esc(r.roll_name||"Jet")}</div><div class="roll-sub">${esc(r.character_name||r.player_name||"Participant")} · ${esc(rollConfigText(r))} · ${esc(SYSTEMS[rollSystem]?.label||"Générique")} · ${new Date(r.created_at).toLocaleTimeString()}</div></div><div class="roll-total">${esc(r.total)}</div></div><div class="dice-line labeled">${historyDiceHtml(r,(v,g)=>Number(g.sign)===-1?"neg":"",true)}</div>${r.metadata?.reroll?`<div class="roll-sub">Relance partielle : ${Number(r.metadata?.rerolled_count||0)} dé(s) remplacé(s)</div>`:""}${rerolledResultNoteHtml(r)}</div>`;
  }).join("");
+ const cards=$("history").children
+ history.forEach((r,i)=>{
+  const head=cards[i]?.querySelector(".roll-head")
+  if(!head||!canViewRollLocally(r))return
+  const url=portraitForRoll(r)
+  if(!url)return
+  const img=new Image()
+  img.alt=""
+  img.className="history-portrait"
+  img.onload=()=>{if(head.isConnected)head.prepend(img)}
+  img.src=url
+ })
+ shareRollHistory();
 }
 
 async function loadFavorites(){
@@ -3704,11 +3848,16 @@ async function hydrateRealtimeRoll(row){
 
 async function startRealtime(){
  await stopRealtime();
+ const rollRoom=channelId;
  realtimeRolls=supabase.channel("rolls-"+channelId+"-"+Math.random())
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"dice_rolls",filter:`channel_id=eq.${channelId}`},async p=>{
      const full=await hydrateRealtimeRoll(p.new);
-     processIncomingRoll(full,true);
-   }).subscribe();
+     if(rollRoom===channelId)processIncomingRoll(full,true);
+   }).subscribe(status=>{
+     if(channelId!==rollRoom)return
+     if(status==="SUBSCRIBED"){sheetTable=rollRoom;sheetStatus("connected");shareRollHistory()}
+     else if(["TIMED_OUT","CHANNEL_ERROR","CLOSED"].includes(status)){sheetTable=null;sheetStatus("offline")}
+   });
 
  realtimeMembers=supabase.channel("participants-"+channelId+"-"+Math.random())
    .on("postgres_changes",{event:"*",schema:"public",table:"dice_channel_participants",filter:`channel_id=eq.${channelId}`},async()=>{
@@ -3782,7 +3931,7 @@ window.adminMembers=async id=>{
 window.adminRole=async(cid,uid,role)=>{await supabase.rpc("admin_set_dice_channel_member_role",{p_channel_id:cid,p_user_id:uid,p_role:role});adminMembers(cid)};
 window.adminRemove=async(cid,uid)=>{if(!confirm("Retirer ce participant ?"))return;await supabase.rpc("admin_remove_dice_channel_member",{p_channel_id:cid,p_user_id:uid});adminMembers(cid)};
 
-init().catch(e=>alert("Initialisation impossible : "+e.message));
+const sheetInit=init().then(()=>true).catch(e=>{if(parent===window)alert("Initialisation impossible : "+e.message);return false});
 </script>
 </body>
 </html>

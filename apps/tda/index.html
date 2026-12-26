@@ -1,0 +1,1078 @@
+﻿<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>The Darkest Age · Création de personnage</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      background: #100f0e;
+      color: #f3e8d3;
+      font: 16px/1.5 system-ui;
+      max-width: 1280px;
+      padding: 0 4vw;
+    }
+    header,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header {
+      padding: 22px 0;
+      border-bottom: 1px solid #443e35;
+    }
+    a,
+    small,
+    label,
+    summary {
+      color: #d2b686;
+    }
+    a {
+      text-decoration: none;
+    }
+    small,
+    .tag,
+    header {
+      font: bold 12px/1.6 system-ui;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+    .tag {
+      color: #ff7760;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 38% 1fr;
+      gap: 5%;
+      padding: 42px 0;
+    }
+    aside {
+      align-self: start;
+      position: sticky;
+      top: 24px;
+      background: #090807;
+      border: 1px solid #38322a;
+      text-align: center;
+      padding-bottom: 24px;
+    }
+    img {
+      display: block;
+      width: 100%;
+      mask-image: linear-gradient(black 74%, transparent);
+    }
+    h1,
+    h2,
+    h3 {
+      font: normal clamp(32px, 4vw, 60px)/1.07 Georgia;
+      margin: 12px 0;
+    }
+    h1 {
+      font-size: clamp(26px, 3vw, 46px);
+      margin: -12px 0 6px;
+      position: relative;
+    }
+    h3 {
+      font-size: 25px;
+    }
+    p {
+      color: #c8bfb2;
+      margin: 10px 0 20px;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      background: #211e1a;
+      border: 1px solid #52483b;
+      color: inherit;
+      border-radius: 5px;
+      padding: 11px 15px;
+      max-width: 100%;
+    }
+    input,
+    select,
+    textarea {
+      display: block;
+      width: 100%;
+      margin: 6px 0 14px;
+    }
+    button,
+    select,
+    summary {
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: #edb585;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .primary {
+      background: #ac3022;
+      color: white;
+      border-color: #cf4933;
+      font-weight: 650;
+    }
+    .primary:hover {
+      background: #bf412d;
+    }
+    nav,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 26px;
+    }
+    nav button {
+      padding: 6px;
+      border: 0;
+      border-bottom: 3px solid #443c33;
+      background: none;
+      color: #b8ad99;
+      border-radius: 0;
+    }
+    nav .done {
+      border-color: #bd4331;
+      color: #ffe7c2;
+    }
+    .stats {
+      grid-template-columns: repeat(4, 1fr);
+      margin: 18px 0;
+    }
+    .stats div,
+    article,
+    details {
+      padding: 14px;
+      background: #1b1916;
+      border: 1px solid #39332b;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .stats div {
+      text-align: center;
+      padding: 10px 0;
+      font-size: 13px;
+    }
+    .stats b {
+      font: 30px Georgia;
+      display: block;
+    }
+    footer {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #443e35;
+    }
+    .row {
+      padding: 6px 0;
+    }
+    .row button {
+      padding: 4px 10px;
+    }
+    article p:last-child {
+      margin-bottom: 0;
+    }
+    section {
+      min-width: 0;
+    }
+    header button {
+      font-size: 13px;
+      padding: 7px 12px;
+    }
+    aside p {
+      margin: 12px 0 0;
+    }
+    #status {
+      font-size: 12px;
+      color: #c7bca9;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    @media (max-width: 800px) {
+      main {
+        display: block;
+        padding: 15px 0;
+      }
+      aside {
+        position: relative;
+        top: 0;
+        margin-bottom: 16px;
+        padding: 28px 8px 26px 36%;
+        min-height: 145px;
+      }
+      img {
+        position: absolute;
+        inset: 0;
+        width: 38%;
+        height: 100%;
+        object-fit: cover;
+        mask-image: linear-gradient(90deg, black 70%, transparent);
+      }
+      h1 {
+        margin: 0;
+      }
+      header {
+        padding: 12px 0;
+      }
+      #status {
+        max-width: 95px;
+      }
+      nav {
+        margin-bottom: 14px;
+      }
+      button {
+        padding: 10px;
+      }
+    }
+    [hidden],
+    .home .inGame,
+    .home nav,
+    .home footer,
+    .home aside :is(h1, small, p) {
+      display: none;
+    }
+    .home main {
+      align-items: center;
+      min-height: 75vh;
+    }
+    .home aside {
+      padding: 0;
+      border: 0;
+      background: none;
+      position: static;
+    }
+    .home img {
+      mask-image: radial-gradient(ellipse, #000 48%, transparent 73%);
+    }
+    .home h2 {
+      font-size: clamp(38px, 5vw, 76px);
+    }
+    .home .menu,
+    .picker {
+      display: grid;
+      gap: 12px;
+    }
+    .menu button,
+    .entry {
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      overflow-wrap: anywhere;
+      gap: 16px;
+      padding: 16px 21px;
+    }
+    .entry {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px;
+      justify-content: start;
+    }
+    .entry span {
+      flex: 1;
+    }
+    .entry img {
+      position: static;
+      width: 60px;
+      height: 60px;
+      mask-image: none;
+      border-radius: 4px;
+    }
+    em {
+      font: 14px system-ui;
+      color: #d4be9e;
+    }
+    .picker {
+      grid-template-columns: auto 1fr auto;
+      margin: 22px 0 30px;
+    }
+    .picker button,
+    .picker select {
+      margin: 0;
+      font: 24px Georgia;
+      min-width: 0;
+    }
+    .fluff {
+      font: 21px/1.6 Georgia;
+      color: #eee0cb;
+      border-left: 2px solid #983c30;
+      padding-left: 20px;
+    }
+    p {
+      color: #ded6c9;
+      line-height: 1.65;
+    }
+    details {
+      margin-top: 16px;
+    }
+    #hero,
+    #recap {
+      overflow-wrap: anywhere;
+    }
+    header {
+      flex-wrap: wrap;
+    }
+    #status {
+      margin-right: auto;
+    }
+    @media (max-width: 800px) {
+      .home aside {
+        height: 210px;
+      }
+      .home #art {
+        position: static;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .home main {
+        min-height: 0;
+      }
+      .home #view > .tag,
+      .home h2 {
+        text-align: center;
+      }
+      .picker select {
+        font-size: 18px;
+        padding: 8px;
+      }
+      .picker {
+        gap: 6px;
+        margin: 12px 0 18px;
+      }
+      .fluff {
+        font-size: 18px;
+      }
+      header {
+        gap: 6px;
+      }
+      header a {
+        letter-spacing: 0;
+        font-size: 11px;
+      }
+      #status {
+        order: 4;
+        max-width: 100%;
+        width: 100%;
+        text-align: right;
+      }
+      #status:empty {
+        display: none;
+      }
+      footer button {
+        padding: 10px;
+        font-size: 15px;
+      }
+    }
+    @media (max-width: 800px) {
+      .home #art {
+        mask-image: linear-gradient(
+          transparent,
+          black 15%,
+          black 78%,
+          transparent
+        );
+      }
+      .home aside {
+        overflow: hidden;
+      }
+      .home #art {
+        object-fit: cover;
+        object-position: 50% 31%;
+      }
+    }
+
+    .dice,
+    .roll,
+    .quantity,
+    .bar,
+    .product,
+    .loot,
+    .loot > div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dice {
+      display: inline-flex;
+      vertical-align: middle;
+      gap: 5px;
+      margin: 0 6px;
+      flex-wrap: wrap;
+    }
+    .die {
+      width: 39px;
+      height: 39px;
+      filter: drop-shadow(0 3px 3px #0009);
+    }
+    .die:nth-child(odd) {
+      transform: rotate(-5deg);
+    }
+    .die:nth-child(even) {
+      transform: rotate(5deg);
+    }
+    .trait {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      column-gap: 12px;
+      padding: 17px 20px;
+    }
+    .trait h3,
+    .trait p,
+    .product p {
+      margin: 0;
+    }
+    .trait h3 {
+      margin-bottom: 4px;
+    }
+    .trait p,
+    .product p {
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .trait strong {
+      grid-column: 2;
+      grid-row: 1/3;
+      font: 36px Georgia;
+      color: #ffdd9b;
+      min-width: 58px;
+      text-align: center;
+      border-left: 1px solid #55402c;
+      padding-left: 12px;
+    }
+    .roll {
+      margin-top: 12px;
+      color: #dac09d;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .roll .dice {
+      margin: 0;
+    }
+    .loot,
+    .loot > div {
+      flex-wrap: wrap;
+      justify-content: space-around;
+      gap: 8px;
+    }
+    .loot > div {
+      flex-direction: column;
+      color: #ddc39c;
+    }
+    .loot .die {
+      width: 35px;
+    }
+    #shop {
+      padding: 0 16px;
+    }
+    #shop summary {
+      font-weight: bold;
+      padding: 16px 0;
+    }
+    .product,
+    .bar {
+      justify-content: space-between;
+      border-top: 1px solid #493c2d;
+      padding: 16px 0;
+    }
+    .product span {
+      color: #ecc387;
+      font-size: 14px;
+    }
+    .product p {
+      margin: 5px 0;
+    }
+    .quantity button,
+    .bar button {
+      padding: 6px 10px;
+    }
+    .bar {
+      position: sticky;
+      top: 0;
+      background: #1b1916;
+      z-index: 2;
+      border-bottom: 1px solid #493c2d;
+      flex-wrap: wrap;
+    }
+    .bar button {
+      font-size: 14px;
+      margin-right: 3px;
+    }
+    .bar button[aria-pressed="true"] {
+      background: #92291b;
+      color: white;
+    }
+    .bar b {
+      color: #ffda90;
+    }
+    .product select {
+      width: auto;
+      display: inline;
+      margin: 0;
+      padding: 4px;
+    }
+    @media (max-width: 600px) {
+      .trait {
+        padding: 12px;
+        column-gap: 4px;
+      }
+      .trait strong {
+        font-size: 30px;
+        min-width: 44px;
+        padding-left: 6px;
+      }
+      .roll {
+        grid-column: 1/3;
+        grid-row: 2;
+      }
+      .trait strong {
+        grid-row: 1;
+      }
+      .roll span {
+        font-size: 13px;
+      }
+      .die {
+        width: 32px;
+        height: 32px;
+      }
+      #shop {
+        padding: 0 10px;
+      }
+      .product {
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+      .product > div:first-child {
+        flex: 1;
+        min-width: 150px;
+      }
+      .quantity {
+        gap: 7px;
+      }
+      .bar button {
+        padding: 7px;
+        font-size: 13px;
+      }
+    }
+
+    .saved {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .saved .entry {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+    }
+    .remove {
+      color: #ffb6a6;
+      font-size: 14px;
+      padding: 10px;
+    }
+    dialog {
+      background: #1b1815;
+      color: #f3e8d3;
+      border: 1px solid #73573b;
+      border-radius: 10px;
+      padding: 24px;
+      width: min(420px, 94vw);
+      overflow-wrap: anywhere;
+    }
+    dialog::backdrop {
+      background: #000b;
+    }
+    .classMods {
+      margin: 6px 0 12px;
+    }
+    .classMods .plus {
+      color: #eec680;
+    }
+    .classMods .minus {
+      color: #ff9580;
+    }
+    .results {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.4;
+      background: #191714;
+      font-variant-numeric: tabular-nums;
+    }
+    .results caption {
+      text-align: left;
+      padding: 10px 0;
+      color: #e3c697;
+    }
+    .results th,
+    .results td {
+      border-bottom: 1px solid #493a2b;
+      text-align: center;
+      padding: 12px 3px;
+    }
+    .results thead {
+      color: #d2b686;
+      background: #28231e;
+      font-size: 13px;
+    }
+    .results th:first-child {
+      text-align: left;
+      padding-left: 9px;
+    }
+    .results b {
+      color: #ffd996;
+      font: 26px Georgia;
+    }
+    .results .dice {
+      gap: 2px;
+      flex-wrap: nowrap;
+      margin: 0;
+    }
+    .results .die {
+      width: clamp(21px, 2.1vw, 32px);
+      height: auto;
+    }
+    @media (max-width: 1010px) and (min-width: 801px), (max-width: 560px) {
+      .results,
+      .results tbody {
+        display: block;
+        background: none;
+      }
+      .results thead {
+        position: absolute;
+        clip-path: inset(100%);
+        height: 1px;
+        overflow: hidden;
+      }
+      .results caption {
+        display: block;
+      }
+      .results tr {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        background: #201c18;
+        border: 1px solid #433a30;
+        border-radius: 6px;
+        margin-bottom: 10px;
+        align-items: center;
+      }
+      .results th:first-child {
+        grid-column: span 3;
+        font: 21px Georgia;
+      }
+      .results td:first-of-type {
+        grid-column: span 3;
+        text-align: right;
+        padding-right: 10px;
+      }
+      .results td,
+      .results th {
+        border: none;
+        padding: 6px 0;
+      }
+      .results td:not(:first-of-type) {
+        border-top: 1px solid #433a30;
+        font-size: 15px;
+      }
+      .results td:before {
+        display: block;
+        color: #dac09d;
+        font-size: 12px;
+      }
+      .results td:nth-child(3):before {
+        content: "Total";
+      }
+      .results td:nth-child(4):before {
+        content: "Tranche";
+      }
+      .results td:nth-child(5):before {
+        content: "Base";
+      }
+      .results td:nth-child(6):before {
+        content: "Classe";
+      }
+      .results td:nth-child(7):not(:last-child):before {
+        content: "Autres";
+      }
+      .results td:last-child:before {
+        content: "Score";
+      }
+      .results tr:not(:has(td:nth-child(8))) td:nth-child(4) {
+        grid-column: span 2;
+      }
+      .results b {
+        font: bold 16px system-ui;
+      }
+      .results .die {
+        width: 30px;
+      }
+      .saved .entry {
+        padding: 7px;
+        gap: 7px;
+      }
+      .saved .entry img {
+        width: 42px;
+        height: 42px;
+      }
+    }
+    @media (max-width: 360px) {
+      .classMods div {
+        font-size: 11px;
+      }
+      .results td:before {
+        font-size: 11px;
+      }
+      .remove {
+        font-size: 12px;
+        padding: 7px;
+      }
+      .saved .entry img {
+        width: 32px;
+        height: 32px;
+      }
+    }
+    .gifts {
+      margin-bottom: 24px;
+    }
+    .gifts dl {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin: 6px 0;
+    }
+    .gifts dl div {
+      background: #1b1916;
+      border: 1px solid #39332b;
+      padding: 10px 12px;
+      border-radius: 6px;
+    }
+    .gifts dt {
+      color: #ded6c9;
+      font-size: 14px;
+    }
+    .gifts dd {
+      margin: 2px 0 0;
+      color: #ffdd9b;
+      font: bold 18px Georgia;
+    }
+    .gifts details {
+      margin-top: 8px;
+    }
+    .gifts ol {
+      padding-left: 24px;
+    }
+    .gifts li {
+      padding: 7px 0;
+    }
+    .gifts li::marker {
+      color: #ffdd9b;
+    }</style
+  ><link rel="stylesheet" href="sheet.css" />
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="bone" x2="0.35" y2="1">
+        <stop stop-color="#fff5dc" />
+        <stop offset="1" stop-color="#d5aa70" />
+      </linearGradient>
+    </defs>
+  </svg>
+  <header>
+    <a href="../../index.html">← Mes outils</a><span id="status"></span
+    ><button class="inGame" onclick="home()">Accueil</button
+    ><button class="inGame" onclick="download()">Sauvegarder</button
+    ><input id="file" type="file" accept=".json" hidden />
+  </header>
+  <dialog id="discard" aria-labelledby="deleteTitle">
+    <form method="dialog">
+      <h3 id="deleteTitle">Supprimer ce personnage ?</h3>
+      <p>
+        La sauvegarde de <b id="who"></b> sera supprimée de ce navigateur. Les
+        fichiers déjà téléchargés seront conservés.
+      </p>
+      <div class="row">
+        <button autofocus value="cancel">Annuler</button
+        ><button class="primary" value="remove">Supprimer</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="wounds" aria-label="Modifier les points de vie">
+    <form method="dialog">
+      <h3>Dégâts et soins</h3>
+      <label
+        >Nombre de PV<input
+          type="number"
+          id="amount"
+          min="1"
+          max="99999"
+          required
+          autofocus
+      /></label>
+      <div class="row">
+        <button value="hurt" class="primary">Subir</button
+        ><button value="heal">Soigner</button
+        ><button value="cancel" formnovalidate>Annuler</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="removeParty" aria-labelledby="removeTitle">
+    <form method="dialog">
+      <h3 id="removeTitle">Retirer des suivants</h3>
+      <label><input type="checkbox" id="allParty"> Tout sélectionner</label>
+      <div id="partyChoices"></div>
+      <div class="row"><button id="removeSelected" class="remove" value="remove">Retirer</button>
+      <button value="cancel">Annuler</button></div>
+    </form>
+  </dialog>
+  <dialog id="allyDialog" aria-labelledby="allyTitle">
+    <form method="dialog">
+      <h3 id="allyTitle"></h3>
+      <div id="allyBatch"><label>Nombre de suivants<input id="allyCount" type="number" min="1" max="100" required value="1"></label>
+      <small>Chaque suivant aura sa propre fiche. Vous pourrez ensuite modifier son nom et ses caractéristiques.</small></div>
+      <label>Modèle<select id="allyPreset"></select></label
+      ><label>Nom<input required id="allyName" pattern=".*\S.*" /></label>
+      <label
+        >Rôle<input id="allyRole" placeholder="Guide, archer, apprenti…"
+      /></label>
+      <div class="allyFields">
+        <label
+          >PV maximum<input
+            type="number"
+            id="allyMax"
+            required
+            min="1"
+            max="9999" /></label
+        ><label
+          >PV actuels<input
+            type="number"
+            id="allyCurrent"
+            placeholder="Au maximum"
+            min="-9999"
+        /></label>
+      </div>
+      <div class="allyFields"><label>Contrôle<select id="allyOwner"><option>Joueur</option><option>MJ</option></select></label><label>Solde mensuelle (PA)<input id="allyPay" type="number" min="0" max="99999" placeholder="À convenir"></label></div><label>Arme ou dégâts<input id="allyAttack" placeholder="Arc D6" /></label
+      ><label
+        >Armure, capacités et notes<textarea id="allyNotes" rows="3"></textarea>
+      </label>
+      <div class="row">
+        <button class="primary" value="apply">Enregistrer</button
+        ><button value="cancel" formnovalidate>Annuler</button
+        ><button class="remove" id="dismiss" value="remove" formnovalidate>
+          Retirer
+        </button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="itemDialog" aria-labelledby="itemTitle">
+    <form method="dialog">
+      <h3 id="itemTitle"></h3>
+      <label
+        >Modèle du livre (facultatif)<select
+          id="artifactPreset"
+        ></select></label
+      ><label
+        >Nom<input id="itemName" pattern=".*\S.*" required autofocus /></label
+      ><label
+        >Type<select id="itemType">
+          <option>Objet</option><option>Consommable</option>
+          <option>Arme</option>
+          <option>Armure</option>
+          <option>Bouclier</option>
+          <option>Parchemin</option>
+          <option>Grimoire</option>
+          <option>Relique</option>
+        </select></label
+      ><div id="healField" hidden><label>Soins par unité<select id="healDie"><option value="">Aucun</option><option value="2">D2 PV</option><option value="3">D3 PV</option><option value="6">D6 PV</option></select></label></div><div id="gearDieField" hidden><label><span id="gearDieLabel"></span><select id="gearDie"></select></label></div><label
+        >Quantité<input
+          type="number"
+          min="1"
+          max="999999"
+          id="itemQty"
+          required /></label
+      ><label
+        >Effets et description<textarea id="itemEffect" rows="3"></textarea>
+      </label>
+      <section class="binding">
+        <h3>Pouvoirs de l’objet</h3>
+        <p>
+          Les pouvoirs figurent sur votre fiche tant que vous possédez l’objet.
+          Appliquez ses effets selon les conditions indiquées.
+        </p>
+        <label
+          >Autre pouvoir ou effet magique<textarea
+            id="customPower"
+            rows="2"
+            placeholder="Nom, effet, durée et conditions…"
+          ></textarea>
+        </label>
+        <small id="spellCount"></small>
+        <p class="restriction" id="powerWarning"></p>
+        <div id="powerChecks"></div>
+        <details>
+          <summary>Tirer une prière au D10</summary>
+          <p>Choisissez une table pour le livre de prières trouvé en chemin.</p>
+          <div class="row">
+            <button type="button" onclick="runThrow(discover, 0)">
+              Bénédiction</button
+            ><button type="button" onclick="runThrow(discover, 1)">
+              Malédiction
+            </button>
+          </div>
+          <div id="foundResult" aria-live="polite"></div>
+        </details>
+      </section>
+      <div class="row">
+        <button class="primary" value="apply">Enregistrer</button
+        ><button value="cancel" formnovalidate>Annuler</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="tableControls">
+    <div class="tableLine">
+      <button
+        type="button"
+        id="roomState"
+        aria-live="polite"
+        onclick="panel(true)"
+      ></button
+      ><button type="button" id="tableExit" hidden onclick="resetTable()">
+        Déconnexion
+      </button>
+    </div>
+    <details id="quick">
+      <summary>Jet libre</summary>
+      <form
+        id="quickRoll"
+        onsubmit="
+          event.preventDefault();
+          runThrow(freeRoll);
+        "
+      >
+        <label
+          >Nom du jet<input
+            name="label"
+            maxlength="80"
+            placeholder="Dégâts, défense…" /></label
+        ><label
+          >Nombre<input
+            name="count"
+            type="number"
+            min="1"
+            max="20"
+            required
+            value="1" /></label
+        ><label
+          >Dé<select name="sides">
+            <option value="2">D2</option>
+            <option value="3">D3</option>
+            <option value="4">D4</option>
+            <option value="6">D6</option>
+            <option value="8">D8</option>
+            <option value="10">D10</option>
+            <option value="12">D12</option>
+            <option selected value="20">D20</option>
+            <option value="100">D100</option>
+          </select></label
+        ><label
+          >Bonus<input
+            name="mod"
+            type="number"
+            required
+            min="-999"
+            max="999"
+            value="0" /></label
+        ><button class="primary">Lancer</button>
+      </form>
+      <div id="quickResult" aria-live="polite"></div>
+    </details>
+  </div>
+  <div id="rolling" hidden role="status">Lancer en cours…</div>
+  <div id="tableDock" hidden>
+    <div class="dockBar">
+      <div>
+        <b id="panelState"></b>
+        <div>
+          Les jets de la fiche sont publics à la table. Le nom et le portrait
+          personnalisé sont partagés avec le jet. Le portrait est hébergé sur le
+          stockage public du lanceur.
+        </div>
+      </div>
+      <button onclick="panel(false)">Retour à la fiche</button>
+    </div>
+  </div>
+  <input
+    type="file"
+    id="portraitPicker"
+    hidden
+    accept="image/png,image/jpeg,image/webp"
+    onchange="
+      setPortrait(this.files[0]);
+      this.value = '';
+    "
+  />
+  <dialog id="deathDialog" aria-labelledby="deathTitle">
+    <form method="dialog">
+      <h3 id="deathTitle">Déclarer le décès</h3>
+      <p id="deathName"></p>
+      <label>Date du décès<input id="deathDate" type="date" required /></label
+      ><label
+        >Circonstances<textarea
+          required
+          rows="5"
+          maxlength="4000"
+          id="cause"
+          placeholder="Où et comment votre personnage est-il mort ?"
+          oninput="
+            this.setCustomValidity(
+              this.value.trim() ? '' : 'Précisez les circonstances.',
+            )
+          "
+        ></textarea>
+      </label>
+      <p>
+        La fiche sera conservée dans le mémorial. Vous pourrez la restaurer en
+        cas d’erreur.
+      </p>
+      <div class="row">
+        <button value="cancel" formnovalidate>Annuler</button
+        ><button value="confirm" class="primary">Au mémorial</button>
+      </div>
+    </form>
+  </dialog>
+  <main>
+    <aside>
+      <img alt="" id="art" />
+      <h1>The Darkest Age</h1>
+      <small>Édition Mörk Borg</small>
+      <p id="recap"></p>
+    </aside>
+    <section>
+      <nav></nav>
+      <div id="view" aria-live="polite"></div>
+      <footer></footer>
+    </section>
+  </main>
+  <script src="rules.js"></script>
+  <script src="portraits.js"></script>
+  <script src="library.js"></script>
+  <script src="app.js"></script>
+  <script src="play.js"></script>
+  <script src="table.js"></script>
+  <script src="artifacts.js"></script>
+  <script src="companions.js"></script>
+  <script src="sheet.js"></script>
+  <script src="chronicle.js"></script>
+  <script>
+    home();
+  </script>
+</html>
