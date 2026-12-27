@@ -86,6 +86,13 @@
 .reader-toolbar button:focus-visible,.reader-nav:focus-visible{outline:2px solid #d5ab73;outline-offset:3px}body.reader-open{overflow:hidden}
 @media(min-width:1600px){.reader-article{column-gap:78px;padding-inline:66px}}@media(max-width:1000px){.reader-page{width:calc(100% - 32px);margin:18px auto}.reader-heading{padding:30px 32px}.reader-article{padding:28px 32px;column-gap:36px}.reader-footer{padding:17px 32px}}
 @media(max-width:760px){.reader-toolbar{padding:9px 12px;flex-wrap:wrap;gap:8px}.reader-campaign{display:none}.reader-settings{gap:4px;flex-wrap:wrap}.reader-settings button{min-height:32px;padding:5px 8px;font-size:12px}.reader-page{width:calc(100% - 18px);margin:10px auto 22px}.reader-masthead{grid-template-columns:1fr;min-height:0}.reader-heading{padding:25px 22px}.reader-heading h1{font-size:37px}.reader-kicker{font-size:10px;margin-bottom:12px}.reader-cover{height:180px}.reader-article{column-count:1!important;padding:24px 22px;font-size:var(--reader-size);line-height:1.7}.reader-footer{padding:12px 22px}.reader-nav strong{font-size:16px}#reader-columns{display:none!important}}
+
+/* Pied de page commun : version et date de mise à jour du code. */
+:root{--senzo-footer-height:calc(34px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:var(--senzo-footer-height)}
+footer.senzo-build{position:fixed;left:0;right:0;bottom:0;z-index:24;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;height:var(--senzo-footer-height);margin:0;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid;background:#121c28;color:#bac7d7;border-color:#829ab54a;font:500 11px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:normal;text-transform:none;text-align:center;white-space:nowrap}
+footer.senzo-build strong{font-weight:750}
+#article-reader{padding-bottom:var(--senzo-footer-height)}
 </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
@@ -98,7 +105,6 @@
         <button id="btn-retour-accueil" class="hidden text-slate-400 hover:text-white transition text-lg">⬅ Retour</button>
         <div>
           <h1 id="nom-application" class="text-xl font-bold tracking-wider text-amber-500 cursor-pointer">🐉 MON PORTAIL JDR</h1>
-          <div class="text-[10px] text-slate-500 font-semibold tracking-wide mt-0.5">Version 1.0 · 06/10/2026</div>
         </div>
       </div>
       <div class="flex items-center gap-3">
@@ -304,7 +310,7 @@
   for(const [id,index] of [['reader-previous',current-1],['reader-next',current+1]]){const button=get(id),a=articles[index];button.hidden=!a;if(a)button.querySelector('strong').textContent=a.title}
   dialog.scrollTop=0;progress();
  }
- window.openArticleReader=(list,index,name)=>{if(!list[index])return;articles=list;current=index;campaign=name;returnFocus=document.activeElement;if(!dialog.open){dialog.showModal();document.body.classList.add('reader-open')}render();get('reader-close').focus({preventScroll:true})};
+ window.openArticleReader=(list,index,name)=>{if(!list[index])return;articles=list;current=index;campaign=name;returnFocus=document.activeElement;if(!dialog.open){if(!dialog.querySelector('.senzo-build')){const footer=document.querySelector('body > footer.senzo-build');if(footer)dialog.append(footer.cloneNode(true))}dialog.showModal();document.body.classList.add('reader-open')}render();get('reader-close').focus({preventScroll:true})};
  get('reader-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{document.body.classList.remove('reader-open');returnFocus?.focus?.({preventScroll:true})});dialog.addEventListener('scroll',progress,{passive:true});window.addEventListener('resize',progress);
  function changeArticle(index){if(articles[index]){current=index;render();get('reader-close').focus({preventScroll:true})}}
  get('reader-previous').addEventListener('click',()=>changeArticle(current-1));get('reader-next').addEventListener('click',()=>changeArticle(current+1));
@@ -1281,5 +1287,6 @@ if (btnExportGlobal) {
 actualiserSessionMJ();
 afficherVueCampagnes();
   </script>
+<footer class="senzo-build" aria-label="Informations de version"><span>Version <strong>1.1.1</strong></span><span aria-hidden="true">·</span><span>Mis à jour le <time datetime="2026-12-27">27/12/2026</time></span></footer>
 </body>
 </html>

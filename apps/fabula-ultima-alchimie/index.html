@@ -15,6 +15,13 @@ main{position:relative;max-width:1180px;margin:auto;padding:25px 20px 60px}heade
 .senzo-portal:hover { background:color-mix(in srgb,currentColor 13%,transparent); text-decoration:none; }
 .senzo-portal:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 @media(max-width:600px){header{flex-wrap:wrap}}
+
+/* Pied de page commun : version et date de mise à jour du code. */
+:root{--senzo-footer-height:calc(34px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:var(--senzo-footer-height)}
+footer.senzo-build{position:fixed;left:0;right:0;bottom:0;z-index:24;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;height:var(--senzo-footer-height);margin:0;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid;background:#121c28;color:#bac7d7;border-color:#829ab54a;font:500 11px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:normal;text-transform:none;text-align:center;white-space:nowrap}
+footer.senzo-build strong{font-weight:750}
+
 </style></head><body><main>
 <header><a class="senzo-portal" href="../../index.html">← Mes outils</a><div class="brand"><div class="seal" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#f7d69d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M19 6h10M22 6v14L11 37a5 5 0 0 0 4 7h18a5 5 0 0 0 4-7L26 20V6"/><path d="M15 32h18M19 38h.1M28 35h.1"/><path d="M13 10l2 2m-2 0 2-2M36 15l2 2m-2 0 2-2"/></svg></div><div><div class="subhead">Fabula Ultima · Bricoleur</div><h1>Alchimie</h1></div></div><button class="table-btn" id="openTables" type="button" aria-haspopup="dialog">◈ Voir les tables</button></header>
 <div class="layout"><section class="pane controls" aria-label="Jet de dés"><h2>Jet de dés</h2><div class="control-row"><label for="count" class="field">Nombre de dés</label><select id="count"><option value="2">2 D20</option><option value="3">3 D20</option><option value="4">4 D20</option></select></div><div class="control-row"><span class="field" style="display:block;margin-bottom:8px">Mode</span><div class="toggle"><button id="manual" class="selected" type="button" aria-pressed="true">Dés physiques</button><button id="auto" type="button" aria-pressed="false">Lancer ici</button></div></div><div class="control-row"><span class="field" style="display:block;margin-bottom:8px">Résultats</span><div id="dice" class="dice"></div></div><button class="go" id="go" type="button">Voir les combinaisons ✦</button><p class="error" id="error" role="alert" aria-live="polite"></p></section><section class="pane results" aria-live="polite"><div class="results-top"><h2>Combinaisons disponibles</h2></div><div id="summary" class="summary"></div><div id="results" class="empty">Entrez ou lancez vos dés.</div></section></div>
@@ -132,4 +139,5 @@ $('closeTables').addEventListener('click',closeTables);
 overlay.addEventListener('click',e=>{if(e.target===overlay)closeTables()});
 document.addEventListener('keydown',e=>{if(overlay.hidden)return;if(e.key==='Escape')closeTables();else if(e.key==='Tab'){const focusables=Array.from(overlay.querySelectorAll('button'));if(e.shiftKey&&document.activeElement===focusables[0]){e.preventDefault();focusables.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===focusables.at(-1)){e.preventDefault();focusables[0].focus()}}});
 drawDice();
-</script></body></html>
+</script><footer class="senzo-build" aria-label="Informations de version"><span>Version <strong>1.0.0</strong></span><span aria-hidden="true">·</span><span>Mis à jour le <time datetime="2026-12-27">27/12/2026</time></span></footer>
+</body></html>
