@@ -386,7 +386,12 @@ function render() {
             "</option>",
         )
         .join("") +
-      '</select><button aria-label="Classe suivante" onclick="change((s.id+1)%14)">›</button></div><small>Bonus et malus de classe</small><div class="stats classMods">' +
+      '</select><button aria-label="Classe suivante" onclick="change((s.id+1)%14)">›</button></div>' +
+      "<h3>" +
+      roles[id][0] +
+      '</h3><p class="fluff">' +
+      roles[id][1] +
+      '</p><small>Bonus et malus de classe</small><div class="stats classMods">' +
       mods
         .map(
           (v, i) =>
@@ -401,11 +406,7 @@ function render() {
         .join("") +
       "</div>" +
       startingAbilities(id, port, b, c) +
-      "<h3>" +
-      roles[id][0] +
-      '</h3><p class="fluff">' +
-      roles[id][1] +
-      "</p><details><summary>Équipement et particularités de la classe</summary><p>" +
+      "<details><summary>Équipement et particularités de la classe</summary><p>" +
       story +
       "</p>" +
       "<details><summary>À quoi servent ces traits ?</summary>" +
