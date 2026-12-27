@@ -60,6 +60,32 @@
 .senzo-portal:hover { background:color-mix(in srgb,currentColor 13%,transparent); text-decoration:none; }
 .senzo-portal:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 @media(max-width:640px){body>nav>div,body>nav>div>div{flex-wrap:wrap;gap:8px}}
+/* Lecture éditoriale en pleine page */
+#article-reader{--paper:#f6f1e7;--ink:#292c35;--muted:#756e66;--accent:#865739;--rule:#d8caba;--reader-size:20px;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#151c27;color:var(--ink);overflow:auto;font-family:Georgia,Cambria,serif}
+#article-reader::backdrop{background:#0b1019d9}#article-reader.night{--paper:#222e3d;--ink:#eee9df;--muted:#b1bfce;--accent:#efc888;--rule:#4b596a}
+.reader-toolbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px max(24px,calc((100vw - 1500px)/2));background:#182331f5;color:#e5e9ef;border-bottom:1px solid #71839852;box-shadow:0 6px 24px #070d1644;backdrop-filter:blur(16px);font:13px/1.35 system-ui,sans-serif}
+.reader-back{color:#f0c887;font-weight:700;white-space:nowrap}.reader-back:hover{text-decoration:underline}.reader-campaign{color:#afbdce;font-size:12px;max-width:30vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.reader-settings{display:flex;align-items:center;gap:7px;flex-shrink:0}.reader-settings button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 11px;border:1px solid #65758b68;border-radius:7px;color:#dfe7ef;font:650 13px/1.2 system-ui,sans-serif;background:#263344}.reader-settings button:hover,.reader-settings button[aria-pressed=true]{color:#ffe0a6;border-color:#e4bb787a;background:#3a3b42}.reader-settings button:disabled{opacity:.35}
+.reader-progress{height:3px;position:absolute;bottom:-1px;left:0;background:#d9aa67;width:0}
+.reader-page{width:min(1500px,calc(100% - 64px));margin:28px auto 38px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;box-shadow:0 16px 70px #0005;overflow:hidden}
+.reader-masthead{display:grid;grid-template-columns:1.35fr 1fr;min-height:270px;border-bottom:1px solid var(--rule)}.reader-masthead.no-cover{grid-template-columns:1fr;min-height:0}.reader-heading{padding:42px 54px 38px;align-self:center}
+.reader-kicker{display:flex;align-items:center;gap:12px;color:var(--accent);font:750 11px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.15em;margin-bottom:19px}.reader-kicker:before{content:"";width:32px;height:2px;background:currentColor}
+.reader-heading h1{font:500 clamp(36px,4vw,62px)/1.04 Georgia,Cambria,serif;letter-spacing:-.043em;margin:0 0 20px;color:var(--ink);overflow-wrap:anywhere}
+.reader-meta{font:13px/1.65 system-ui,sans-serif;color:var(--muted);display:flex;gap:7px 15px;flex-wrap:wrap}
+.reader-cover{position:relative;min-width:0;overflow:hidden;background:#262d34}.reader-cover img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.reader-cover[hidden]{display:none}
+.reader-article{padding:38px 54px 46px;column-count:2;column-gap:64px;column-rule:1px solid var(--rule);font:400 var(--reader-size)/1.75 Georgia,Cambria,serif;letter-spacing:.003em;color:var(--ink);overflow-wrap:break-word;hyphens:auto}
+.reader-article.single{column-count:1;max-width:900px;margin-inline:auto}
+.reader-article p{margin:0 0 1.05em;orphans:3;widows:3}.reader-article p:empty,.reader-article p:has(br:only-child){margin:0 0 .45em}
+.reader-article h1,.reader-article h2,.reader-article h3,.reader-article h4{font-family:Georgia,Cambria,serif;color:var(--accent);font-weight:600;line-height:1.22;letter-spacing:-.025em;break-after:avoid;break-inside:avoid;margin:1.15em 0 .55em}.reader-article h1{font-size:1.65em}.reader-article h2{font-size:1.42em}.reader-article h3{font-size:1.18em}.reader-article h4{font-size:1.03em}.reader-article h1:first-child,.reader-article h2:first-child,.reader-article h3:first-child{margin-top:0}
+.reader-article .reader-lead:first-letter{float:left;font-size:3.55em;line-height:.83;margin:.075em .105em 0 0;color:var(--accent);font-weight:500}
+.reader-article strong{font-weight:700}.reader-article em{font-style:italic}.reader-article ul,.reader-article ol{padding-left:1.35em;margin:0 0 1em}.reader-article ul{list-style:disc}.reader-article ol{list-style:decimal}.reader-article li{margin:.25em 0}
+.reader-article blockquote{margin:1em 0;padding:.6em 0 .6em 1em;border-left:3px solid var(--accent);color:var(--accent);font-style:italic;break-inside:avoid}
+.reader-article img,.reader-article video,.reader-article iframe{max-width:100%;height:auto;break-inside:avoid;border-radius:4px}.reader-article img{display:block;margin:1em auto}.reader-article pre,.reader-article table{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}.reader-article a{color:var(--accent);text-decoration:underline}
+.reader-article .ql-align-center{text-align:center}.reader-article .ql-align-right{text-align:right}.reader-article .ql-align-justify{text-align:justify}.reader-article .ql-indent-1{padding-left:2em}.reader-article .ql-indent-2{padding-left:3em}
+.reader-footer{display:flex;justify-content:space-between;gap:18px;border-top:1px solid var(--rule);padding:24px 54px}.reader-nav{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:min(48%,480px);padding:12px 0;color:var(--accent);text-align:left}.reader-nav.next{align-items:flex-end;text-align:right;margin-left:auto}.reader-nav[hidden]{display:none}.reader-nav small{font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.reader-nav strong{font:600 19px/1.2 Georgia,Cambria,serif;color:var(--ink)}.reader-nav:hover strong{color:var(--accent);text-decoration:underline}
+.reader-toolbar button:focus-visible,.reader-nav:focus-visible{outline:2px solid #d5ab73;outline-offset:3px}body.reader-open{overflow:hidden}
+@media(min-width:1600px){.reader-article{column-gap:78px;padding-inline:66px}}@media(max-width:1000px){.reader-page{width:calc(100% - 32px);margin:18px auto}.reader-heading{padding:30px 32px}.reader-article{padding:28px 32px;column-gap:36px}.reader-footer{padding:17px 32px}}
+@media(max-width:760px){.reader-toolbar{padding:9px 12px;flex-wrap:wrap;gap:8px}.reader-campaign{display:none}.reader-settings{gap:4px;flex-wrap:wrap}.reader-settings button{min-height:32px;padding:5px 8px;font-size:12px}.reader-page{width:calc(100% - 18px);margin:10px auto 22px}.reader-masthead{grid-template-columns:1fr;min-height:0}.reader-heading{padding:25px 22px}.reader-heading h1{font-size:37px}.reader-kicker{font-size:10px;margin-bottom:12px}.reader-cover{height:180px}.reader-article{column-count:1!important;padding:24px 22px;font-size:var(--reader-size);line-height:1.7}.reader-footer{padding:12px 22px}.reader-nav strong{font-size:16px}#reader-columns{display:none!important}}
 </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
@@ -260,6 +286,34 @@
     </div>
   </div>
 
+<dialog id="article-reader" aria-labelledby="reader-title">
+<header class="reader-toolbar"><button class="reader-back" id="reader-close" type="button">← Journal d’aventures</button><span class="reader-campaign" id="reader-campaign"></span><div class="reader-settings" aria-label="Réglages de lecture"><button type="button" id="reader-columns" aria-pressed="false">▥ 2 colonnes</button><button type="button" id="reader-font-down" aria-label="Réduire le texte">A−</button><button type="button" id="reader-font-up" aria-label="Agrandir le texte">A+</button><button type="button" id="reader-theme" aria-pressed="false">☾ Nuit</button></div><div class="reader-progress" id="reader-progress" aria-hidden="true"></div></header>
+<article class="reader-page"><div class="reader-masthead" id="reader-masthead"><div class="reader-heading"><div class="reader-kicker" id="reader-kicker"></div><h1 id="reader-title"></h1><div class="reader-meta" id="reader-meta"></div></div><div class="reader-cover" id="reader-cover"><img id="reader-cover-img" alt=""></div></div><div class="reader-article" id="reader-body"></div><footer class="reader-footer"><button type="button" class="reader-nav previous" id="reader-previous"><small>← Récit précédent</small><strong></strong></button><button type="button" class="reader-nav next" id="reader-next"><small>Récit suivant →</small><strong></strong></button></footer></article></dialog>
+<script>
+(function(){
+ const get=id=>document.getElementById(id),dialog=get('article-reader'),body=get('reader-body');
+ let articles=[],current=0,campaign='',fontSize=20,single=false,dark=false,returnFocus=null;
+ function progress(){const range=dialog.scrollHeight-dialog.clientHeight;get('reader-progress').style.width=(range>0?Math.min(100,dialog.scrollTop/range*100):100)+'%'}
+ function render(){
+  const item=articles[current];if(!item)return;
+  get('reader-campaign').textContent=campaign;get('reader-title').textContent=item.title;get('reader-kicker').textContent='Journal d’aventures · '+(current+1)+' / '+articles.length;
+  body.innerHTML=item.content;const first=[...body.querySelectorAll('p')].find(p=>p.textContent.trim());if(first)first.classList.add('reader-lead');
+  const words=body.textContent.trim().split(/\s+/).filter(Boolean).length;
+  get('reader-meta').replaceChildren(...[item.date?'Publié le '+item.date:'',Math.max(1,Math.ceil(words/210))+' min de lecture',campaign].filter(Boolean).map(text=>{const span=document.createElement('span');span.textContent=text;return span}));
+  get('reader-cover').hidden=!item.image;get('reader-masthead').classList.toggle('no-cover',!item.image);if(item.image)get('reader-cover-img').src=item.image;else get('reader-cover-img').removeAttribute('src');
+  for(const [id,index] of [['reader-previous',current-1],['reader-next',current+1]]){const button=get(id),a=articles[index];button.hidden=!a;if(a)button.querySelector('strong').textContent=a.title}
+  dialog.scrollTop=0;progress();
+ }
+ window.openArticleReader=(list,index,name)=>{if(!list[index])return;articles=list;current=index;campaign=name;returnFocus=document.activeElement;if(!dialog.open){dialog.showModal();document.body.classList.add('reader-open')}render();get('reader-close').focus({preventScroll:true})};
+ get('reader-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{document.body.classList.remove('reader-open');returnFocus?.focus?.({preventScroll:true})});dialog.addEventListener('scroll',progress,{passive:true});window.addEventListener('resize',progress);
+ function changeArticle(index){if(articles[index]){current=index;render();get('reader-close').focus({preventScroll:true})}}
+ get('reader-previous').addEventListener('click',()=>changeArticle(current-1));get('reader-next').addEventListener('click',()=>changeArticle(current+1));
+ get('reader-columns').addEventListener('click',()=>{single=!single;body.classList.toggle('single',single);get('reader-columns').textContent=single?'▤ 1 colonne':'▥ 2 colonnes';get('reader-columns').setAttribute('aria-pressed',String(single));progress()});
+ function changeFont(delta){fontSize=Math.min(26,Math.max(17,fontSize+delta));dialog.style.setProperty('--reader-size',fontSize+'px');get('reader-font-down').disabled=fontSize===17;get('reader-font-up').disabled=fontSize===26;progress()}
+ get('reader-font-down').addEventListener('click',()=>changeFont(-1));get('reader-font-up').addEventListener('click',()=>changeFont(1));
+ get('reader-theme').addEventListener('click',()=>{dark=!dark;dialog.classList.toggle('night',dark);get('reader-theme').textContent=dark?'☀ Jour':'☾ Nuit';get('reader-theme').setAttribute('aria-pressed',String(dark))});
+})();
+</script>
   <script>
     // 1. Identifiants Supabase
     const SUPABASE_URL = "https://sridgmkhxomlksjxbicf.supabase.co";
@@ -708,7 +762,7 @@
               <div class="texte-contenu text-slate-300 text-sm leading-relaxed prose prose-invert line-clamp-3 transition-all duration-300">
                 ${art.contenu}
               </div>
-              <div class="indicateur-lire-suite text-xs text-amber-500/85 mt-2 font-medium">Lire la suite...</div>
+              <button type="button" class="indicateur-lire-suite text-sm text-amber-400 mt-3 font-semibold">Lire le résumé →</button>
             </div>
           </div>
           <div class="bg-slate-850 p-4 border-t border-slate-700 text-xs text-slate-400 flex justify-between">
@@ -722,64 +776,14 @@
     }
 
     function toggleArticle(cardSelected) {
-      const allCards = Array.from(document.querySelectorAll('#liste-articles article'));
-      const textContainer = cardSelected.querySelector('.texte-contenu');
-      const indicator = cardSelected.querySelector('.indicateur-lire-suite');
-      const isAlreadyOpen = textContainer.classList.contains('line-clamp-none');
-
-      allCards.forEach(c => {
-        const txt = c.querySelector('.texte-contenu');
-        const ind = c.querySelector('.indicateur-lire-suite');
-        if (txt) { txt.classList.remove('line-clamp-none'); txt.classList.add('line-clamp-3'); }
-        if (ind) ind.textContent = "Lire la suite...";
-        const ancienneNav = c.querySelector('.nav-inter-articles');
-        if (ancienneNav) ancienneNav.remove();
-      });
-
-      if (!isAlreadyOpen) {
-        textContainer.classList.remove('line-clamp-3');
-        textContainer.classList.add('line-clamp-none');
-        indicator.textContent = "Replier le résumé ⬆";
-
-        const indexActuel = allCards.indexOf(cardSelected);
-        const aUnPrecedent = indexActuel > 0;
-        const aUnSuivant = indexActuel < allCards.length - 1;
-
-        if (aUnPrecedent || aUnSuivant) {
-          const navContainer = document.createElement('div');
-          navContainer.className = "nav-inter-articles flex justify-between items-center mt-6 pt-4 border-t border-slate-700/50 gap-4 z-30";
-          
-          if (aUnPrecedent) {
-            const cartePrecedente = allCards[indexActuel - 1];
-            const titrePrecedent = cartePrecedente.getAttribute('data-titre');
-            const btnPrecedent = document.createElement('button');
-            btnPrecedent.className = "text-left text-xs text-amber-500 hover:text-amber-400 bg-slate-700/30 hover:bg-slate-750 p-2 rounded border border-slate-700 transition flex flex-col w-1/2 max-w-[48%]";
-            btnPrecedent.innerHTML = `
-              <span class="text-[10px] uppercase tracking-wider text-slate-400">⬅ Précédent</span>
-              <span class="font-bold w-full truncate mt-0.5" title="${titrePrecedent}">${titrePrecedent}</span>
-            `;
-            btnPrecedent.addEventListener('click', (e) => { e.stopPropagation(); toggleArticle(cartePrecedente); });
-            navContainer.appendChild(btnPrecedent);
-          } else {
-            navContainer.appendChild(document.createElement('div'));
-          }
-
-          if (aUnSuivant) {
-            const carteSuivante = allCards[indexActuel + 1];
-            const titreSuivant = carteSuivante.getAttribute('data-titre');
-            const btnSuivant = document.createElement('button');
-            btnSuivant.className = "text-right text-xs text-amber-500 hover:text-amber-400 bg-slate-700/30 hover:bg-slate-750 p-2 rounded border border-slate-700 transition flex flex-col items-end w-1/2 max-w-[48%]";
-            btnSuivant.innerHTML = `
-              <span class="text-[10px] uppercase tracking-wider text-slate-400">Suivant ➡</span>
-              <span class="font-bold w-full truncate mt-0.5" title="${titreSuivant}">${titreSuivant}</span>
-            `;
-            btnSuivant.addEventListener('click', (e) => { e.stopPropagation(); toggleArticle(carteSuivante); });
-            navContainer.appendChild(btnSuivant);
-          }
-          textContainer.after(navContainer);
-        }
-        setTimeout(() => { cardSelected.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
-      }
+      const cards = Array.from(document.querySelectorAll('#liste-articles article'));
+      const entries = cards.map(card => ({
+        title: card.getAttribute('data-titre') || '',
+        date: card.getAttribute('data-date') || '',
+        content: card.getAttribute('data-contenu') || '',
+        image: card.querySelector(':scope > div > img')?.src || ''
+      }));
+      openArticleReader(entries, cards.indexOf(cardSelected), document.getElementById('campagne-titre-actif').textContent);
     }
 
     async function preparerModifArticle(id, titre, img) {
