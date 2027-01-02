@@ -1196,7 +1196,7 @@ if(parent!==window && location.hash==="#7mer"){
     sevenMerProfile={role:m.role,name:String(m.name||"Sans nom").slice(0,120),displayName:String(m.displayName||"").slice(0,120)};
     sevenMerFormIdentity("create");sevenMerFormIdentity("join");return;
    }
-   if(!m?.id||!["load","write","recoveryRequest","recoveryDecision"].includes(m.type))return;
+   if(!m?.id||!["load","write","recoveryRequest","recoveryDecision","gmProgress"].includes(m.type))return;
    try{
     const role=await sevenMerMembership(m.channel);let result;
     if(m.type==="load"){
@@ -1213,6 +1213,10 @@ if(parent!==window && location.hash==="#7mer"){
      if(role!=="player"||typeof m.heroId!=="string")throw Error("Demande de récupération invalide.");
      const {data,error}=await supabase.rpc("seven_mer_request_recovery",{p_channel_id:m.channel,p_hero_id:m.heroId});
      if(error)throw error;result=Array.isArray(data)?data[0]:data;
+    }else if(m.type==="gmProgress"){
+     if(role!=="gm"||typeof m.storyId!=="string"||typeof m.heroId!=="string"||!Array.isArray(m.doneIds)||!Number.isSafeInteger(m.revision)||m.revision<1)throw Error("Progression MJ invalide.");
+     const {data,error}=await supabase.rpc("seven_mer_gm_progress",{p_channel_id:m.channel,p_story_id:m.storyId,p_hero_id:m.heroId,p_done_ids:m.doneIds,p_revision:m.revision});
+     if(error){if(error.code==="PGRST202")throw Error("La gestion des Étapes par le MJ doit être activée sur Supabase (migration complémentaire).");throw error;}result=Array.isArray(data)?data[0]:data;
     }else if(m.type==="recoveryDecision"){
      if(role!=="gm"||typeof m.requestId!=="string"||typeof m.approve!=="boolean")throw Error("Décision de récupération invalide.");
      const {data,error}=await supabase.rpc("seven_mer_decide_recovery",{p_channel_id:m.channel,p_request_id:m.requestId,p_approve:m.approve});
@@ -4034,6 +4038,6 @@ window.adminRemove=async(cid,uid)=>{if(!confirm("Retirer ce participant ?"))retu
 
 const sheetInit=init().then(()=>true).catch(e=>{if(parent===window)alert("Initialisation impossible : "+e.message);return false});
 </script>
-<footer class="senzo-build" aria-label="Informations de version"><span>Version <strong>1.65.1</strong></span><span aria-hidden="true">·</span><span>Mis à jour le <time datetime="2027-01-02">02/01/2027</time></span></footer>
+<footer class="senzo-build" aria-label="Informations de version"><span>Version <strong>1.66.0</strong></span><span aria-hidden="true">·</span><span>Mis à jour le <time datetime="2027-01-02">02/01/2027</time></span></footer>
 </body>
 </html>
