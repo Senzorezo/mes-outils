@@ -1151,6 +1151,23 @@ function sheetStatus(status){
 // alive for the journal. Only campaign reads/writes for the currently joined room
 // are accepted on the dedicated MessagePort.
 let sevenMerPort=null,sevenMerProfile=null,sevenMerChannel=null,sevenMerSubscription=null;
+let sevenMerPresenceReady=false,sevenMerPresenceRevision=0;
+function sevenMerPresenceSnapshot(){
+ const state=realtimePresence?.presenceState?.()||{},players=[];
+ if(sevenMerPresenceReady){
+  for(const participant of participants){
+   if(participant.role!=="player"||!participantIsOnline(participant))continue;
+   const userId=String(participant.assigned_user_id),entries=Object.entries(state).flatMap(([key,values])=>(values||[]).filter(entry=>String(entry.user_id||key)===userId));
+   const heroIds=[...new Set(entries.map(entry=>entry.seven_mer_hero_id).filter(id=>typeof id==="string"&&id.length>0&&id.length<=300))].sort();
+   players.push({userId,characterName:participant.character_name||"",heroIds});
+  }
+ }
+ return {ready:sevenMerPresenceReady,revision:sevenMerPresenceRevision,players:players.sort((a,b)=>a.userId.localeCompare(b.userId))};
+}
+function sevenMerNotifyPresence(){
+ sevenMerPresenceRevision++;
+ if(sevenMerPort&&sevenMerChannel&&sevenMerChannel===channelId)sevenMerPort.postMessage({type:"presence",channel:channelId,presence:sevenMerPresenceSnapshot()});
+}
 function sevenMerStatus(status){
  sevenMerPort?.postMessage({type:"status",status,channel:channelId,code:joinCode,room:channelName,system:gameSystem,role:myRole});
 }
@@ -1177,7 +1194,7 @@ async function sevenMerConnected(){
   }).on("postgres_changes",{event:"*",schema:"public",table:"senzo_7mer_recovery_requests",filter:`channel_id=eq.${room}`},()=>{
    if(sevenMerChannel===room)sevenMerPort?.postMessage({type:"changed",channel:room});
   }).subscribe();
- sevenMerStatus("connected");
+ sevenMerStatus("connected");sevenMerNotifyPresence();
 }
 async function sevenMerMembership(room){
  if(!session?.user?.id||!room||room!==channelId||room!==sevenMerChannel)throw Error("Rejoignez une table Universal Dice Roller.");
@@ -1193,7 +1210,7 @@ if(parent!==window && location.hash==="#7mer"){
   sevenMerPort.onmessage=async({data:m})=>{
    if(m?.type==="profile"){
     if(m.role!=="player"&&m.role!=="gm")return;
-    sevenMerProfile={role:m.role,name:String(m.name||"Sans nom").slice(0,120),displayName:String(m.displayName||"").slice(0,120)};
+    sevenMerProfile={role:m.role,name:String(m.name||"Sans nom").slice(0,120),displayName:String(m.displayName||"").slice(0,120),heroId:typeof m.heroId==="string"?m.heroId.slice(0,300):null};
     sevenMerFormIdentity("create");sevenMerFormIdentity("join");return;
    }
    if(!m?.id||!["load","write","recoveryRequest","recoveryDecision","gmProgress"].includes(m.type))return;
@@ -1208,7 +1225,7 @@ if(parent!==window && location.hash==="#7mer"){
      const recovery=await supabase.from("senzo_7mer_recovery_requests").select("*").eq("channel_id",m.channel).order("created_at",{ascending:false});
      const recoveryAvailable=!recovery.error;
      if(recovery.error&&!['42P01','PGRST205','PGRST204','PGRST202'].includes(recovery.error.code)&&!String(recovery.error.message||'').includes('senzo_7mer_recovery_requests'))throw recovery.error;
-     result={role,owner:session.user.id,rows,recoveryAvailable,recoveries:recovery.data||[]};
+     result={role,owner:session.user.id,rows,recoveryAvailable,recoveries:recovery.data||[],presence:sevenMerPresenceSnapshot()};
     }else if(m.type==="recoveryRequest"){
      if(role!=="player"||typeof m.heroId!=="string")throw Error("Demande de récupération invalide.");
      const {data,error}=await supabase.rpc("seven_mer_request_recovery",{p_channel_id:m.channel,p_hero_id:m.heroId});
@@ -3384,13 +3401,15 @@ function renderPeople(){
  }).join("");
 }
 async function loadPeople(){
- const {data,error}=await supabase.rpc("get_dice_participants_with_last_seen",{p_channel_id:channelId});
+ const requestedRoom=channelId;
+ const {data,error}=await supabase.rpc("get_dice_participants_with_last_seen",{p_channel_id:requestedRoom});
+ if(channelId!==requestedRoom)return;
  if(error){console.error(error);toast("Participants indisponibles : vérifier le SQL v1.63");return;}
  participants=(data||[]).map(p=>({...p,assigned_user_id:p.assigned_user_id?String(p.assigned_user_id):null}));
  myProfile=participants.find(p=>String(p.assigned_user_id||"")===String(session?.user?.id||""))||null;
  if(myProfile) myProfile={...myProfile,user_id:myProfile.assigned_user_id};
  if(myProfile?.role && myRole!==myProfile.role){myRole=myProfile.role;saveRoom();renderCounters();}
- renderPeople();
+ renderPeople();sevenMerNotifyPresence();
 }
 window.openParticipantManager=(preselectedId=null)=>{
  if(myRole!=="gm") return;
@@ -3984,31 +4003,38 @@ async function startRealtime(){
  realtimePresence=supabase.channel("presence-"+channelId,{
    config:{presence:{key:String(session?.user?.id||crypto.randomUUID())}}
  });
+ const presenceRoom=channelId,presenceChannel=realtimePresence;
  const syncPresence=()=>{
-   const state=realtimePresence?.presenceState?.()||{};
+   if(channelId!==presenceRoom||realtimePresence!==presenceChannel)return;
+   const state=presenceChannel.presenceState?.()||{};
    const ids=new Set();
    Object.entries(state).forEach(([key,entries])=>{
      if(key) ids.add(String(key));
      (entries||[]).forEach(entry=>{if(entry?.user_id) ids.add(String(entry.user_id));});
    });
-   onlineUserIds=ids;
-   renderPeople();
+   onlineUserIds=ids;sevenMerPresenceReady=true;
+   renderPeople();sevenMerNotifyPresence();
  };
  realtimePresence
    .on("presence",{event:"sync"},syncPresence)
    .on("presence",{event:"join"},syncPresence)
    .on("presence",{event:"leave"},syncPresence)
    .subscribe(async status=>{
+     if(channelId!==presenceRoom||realtimePresence!==presenceChannel)return;
      if(status==="SUBSCRIBED"){
-       await realtimePresence.track({
+       await presenceChannel.track({
          user_id:String(session.user.id),
          participant_id:myProfile?.id||null,
-         online_at:new Date().toISOString()
+         online_at:new Date().toISOString(),
+         ...(myRole==="player"&&sevenMerProfile?.role==="player"&&sevenMerProfile.heroId?{seven_mer_hero_id:sevenMerProfile.heroId}:{})
        });
+     }else if(["TIMED_OUT","CHANNEL_ERROR","CLOSED"].includes(status)){
+       sevenMerPresenceReady=false;sevenMerNotifyPresence();
      }
    });
 }
 async function stopRealtime(){
+ sevenMerPresenceReady=false;sevenMerNotifyPresence();
  if(realtimePresence){
    try{await realtimePresence.untrack()}catch{}
    await supabase.removeChannel(realtimePresence);
@@ -4038,6 +4064,6 @@ window.adminRemove=async(cid,uid)=>{if(!confirm("Retirer ce participant ?"))retu
 
 const sheetInit=init().then(()=>true).catch(e=>{if(parent===window)alert("Initialisation impossible : "+e.message);return false});
 </script>
-<footer class="senzo-build" aria-label="Informations de version"><span>Version <strong>1.66.0</strong></span><span aria-hidden="true">·</span><span>Mis à jour le <time datetime="2027-01-02">02/01/2027</time></span></footer>
+<footer class="senzo-build" aria-label="Informations de version"><span>Version <strong>1.66.1</strong></span><span aria-hidden="true">·</span><span>Mis à jour le <time datetime="2027-01-02">02/01/2027</time></span></footer>
 </body>
 </html>
