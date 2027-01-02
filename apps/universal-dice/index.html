@@ -1147,6 +1147,88 @@ function fillSheetIdentity(scope){
 function sheetStatus(status){
  sheetPort?.postMessage({type:"status",status,room:channelName,channel:channelId})
 }
+// 7e Mer chooses its table in the real roller and keeps this authenticated client
+// alive for the journal. Only campaign reads/writes for the currently joined room
+// are accepted on the dedicated MessagePort.
+let sevenMerPort=null,sevenMerProfile=null,sevenMerChannel=null,sevenMerSubscription=null;
+function sevenMerStatus(status){
+ sevenMerPort?.postMessage({type:"status",status,channel:channelId,code:joinCode,room:channelName,system:gameSystem,role:myRole});
+}
+function sevenMerFormIdentity(scope){
+ if(!sevenMerProfile)return;
+ const role=$(scope+"IsGm"),name=$(scope+"CharacterName"),display=$(scope+"DisplayName");
+ if(!role||!name||!display)return;
+ role.checked=sevenMerProfile.role==="gm";role.disabled=true;toggleRoleFields(scope);
+ if(!role.checked){name.value=sevenMerProfile.name;name.readOnly=true;}
+ if(sevenMerProfile.displayName)display.value=sevenMerProfile.displayName;
+}
+async function sevenMerDisconnect(){
+ sevenMerChannel=null;
+ if(sevenMerSubscription){const subscription=sevenMerSubscription;sevenMerSubscription=null;await supabase.removeChannel(subscription);}
+}
+async function sevenMerConnected(){
+ if(!sevenMerPort)return;
+ await sevenMerDisconnect();
+ const room=channelId;if(!room)return;
+ sevenMerChannel=room;
+ sevenMerSubscription=supabase.channel("7mer-journal-"+room+"-"+Math.random())
+  .on("postgres_changes",{event:"*",schema:"public",table:"senzo_7mer_documents",filter:`channel_id=eq.${room}`},()=>{
+   if(sevenMerChannel===room)sevenMerPort?.postMessage({type:"changed",channel:room});
+  }).on("postgres_changes",{event:"*",schema:"public",table:"senzo_7mer_recovery_requests",filter:`channel_id=eq.${room}`},()=>{
+   if(sevenMerChannel===room)sevenMerPort?.postMessage({type:"changed",channel:room});
+  }).subscribe();
+ sevenMerStatus("connected");
+}
+async function sevenMerMembership(room){
+ if(!session?.user?.id||!room||room!==channelId||room!==sevenMerChannel)throw Error("Rejoignez une table Universal Dice Roller.");
+ const {data,error}=await supabase.rpc("seven_mer_role",{p_channel_id:room});
+ if(error){if(error.code==="PGRST202"||error.message?.includes("seven_mer_role"))throw Error("Le journal 7e Mer doit être activé sur Supabase (migration SQL).");throw error;}
+ if(data!==sevenMerProfile?.role)throw Error("Le rôle de cette table UDR ne correspond pas à votre accès 7e Mer. Rejoignez-la avec le rôle demandé.");
+ return data;
+}
+if(parent!==window && location.hash==="#7mer"){
+ window.addEventListener("message",e=>{
+  if(e.source!==parent||(e.origin!==location.origin&&!(location.protocol==="file:"&&e.origin==="null"))||e.data!=="7mer-connect"||!e.ports[0]||sevenMerPort)return;
+  sevenMerPort=e.ports[0];
+  sevenMerPort.onmessage=async({data:m})=>{
+   if(m?.type==="profile"){
+    if(m.role!=="player"&&m.role!=="gm")return;
+    sevenMerProfile={role:m.role,name:String(m.name||"Sans nom").slice(0,120),displayName:String(m.displayName||"").slice(0,120)};
+    sevenMerFormIdentity("create");sevenMerFormIdentity("join");return;
+   }
+   if(!m?.id||!["load","write","recoveryRequest","recoveryDecision"].includes(m.type))return;
+   try{
+    const role=await sevenMerMembership(m.channel);let result;
+    if(m.type==="load"){
+     const rows=[];
+     for(let start=0;;start+=250){
+      const {data,error}=await supabase.from("senzo_7mer_documents").select("*").eq("channel_id",m.channel).order("kind").order("record_id").range(start,start+249);
+      if(error)throw error;rows.push(...(data||[]));if(!data||data.length<250)break;
+     }
+     const recovery=await supabase.from("senzo_7mer_recovery_requests").select("*").eq("channel_id",m.channel).order("created_at",{ascending:false});
+     const recoveryAvailable=!recovery.error;
+     if(recovery.error&&!['42P01','PGRST205','PGRST204','PGRST202'].includes(recovery.error.code)&&!String(recovery.error.message||'').includes('senzo_7mer_recovery_requests'))throw recovery.error;
+     result={role,owner:session.user.id,rows,recoveryAvailable,recoveries:recovery.data||[]};
+    }else if(m.type==="recoveryRequest"){
+     if(role!=="player"||typeof m.heroId!=="string")throw Error("Demande de récupération invalide.");
+     const {data,error}=await supabase.rpc("seven_mer_request_recovery",{p_channel_id:m.channel,p_hero_id:m.heroId});
+     if(error)throw error;result=Array.isArray(data)?data[0]:data;
+    }else if(m.type==="recoveryDecision"){
+     if(role!=="gm"||typeof m.requestId!=="string"||typeof m.approve!=="boolean")throw Error("Décision de récupération invalide.");
+     const {data,error}=await supabase.rpc("seven_mer_decide_recovery",{p_channel_id:m.channel,p_request_id:m.requestId,p_approve:m.approve});
+     if(error)throw error;result=Array.isArray(data)?data[0]:data;
+    }else{
+     if(!["identity","hero","story","progress","aid"].includes(m.kind)||!["shared","gm_owner","gm"].includes(m.visibility)||typeof m.recordId!=="string"||!Number.isSafeInteger(m.revision)||m.revision<0||!m.data||typeof m.data!=="object")throw Error("Document de campagne invalide.");
+     const {data,error}=await supabase.rpc("seven_mer_write",{p_channel_id:m.channel,p_kind:m.kind,p_record_id:m.recordId,p_visibility:m.visibility,p_data:m.data,p_revision:m.revision});
+     if(error)throw error;result=Array.isArray(data)?data[0]:data;
+    }
+    if(m.channel!==channelId||m.channel!==sevenMerChannel)throw Error("La table a changé pendant la synchronisation.");
+    sevenMerPort.postMessage({id:m.id,result});
+   }catch(error){sevenMerPort.postMessage({id:m.id,error:error.message||"Synchronisation impossible"});}
+  };
+  sheetInit.then(ok=>sevenMerStatus(ok?"ready":"failed"));
+ });
+}
 function portraitForRoll(r){
  const candidate=r.metadata?.tda_sheet
   ? r.metadata.tda_portrait
@@ -1302,7 +1384,7 @@ window.openCreate=()=>{modal("Créer une table",`
 <label><input id="createIsGm" type="checkbox" style="width:auto" onchange="toggleRoleFields('create')"> Je suis MJ</label>
 <div id="createPlayerFields"><label>Nom du personnage</label><input id="createCharacterName" placeholder="Nom du personnage"><label>Portrait du personnage (facultatif)</label><input id="createAvatarFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
 <div class="actions"><button class="btn primary" onclick="createRoom()">Créer</button><button class="btn" onclick="closeModal()">Annuler</button></div>`);
- fillSheetIdentity("create");};
+ fillSheetIdentity("create");sevenMerFormIdentity("create");};
 
 window.openJoin=async()=>{
  modal("Rejoindre une table",`
@@ -1321,7 +1403,7 @@ window.openJoin=async()=>{
  <label><input id="joinIsGm" type="checkbox" style="width:auto" onchange="toggleRoleFields('join')"> Je suis MJ</label>
  <div id="joinPlayerFields"><label>Nom du personnage</label><input id="joinCharacterName" placeholder="Nom du personnage"><label>Portrait du personnage (facultatif)</label><input id="joinAvatarFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
  <div class="actions"><button class="btn primary" onclick="joinRoom()">Rejoindre</button><button class="btn" onclick="closeModal()">Annuler</button></div>`);
- fillSheetIdentity("join");
+ fillSheetIdentity("join");sevenMerFormIdentity("join");
  await loadOpenTables();
 };
 
@@ -1376,6 +1458,7 @@ window.createRoom=async()=>{
   }); if(error) throw error;
   const r=Array.isArray(data)?data[0]:data; await enterRoom(r.result_channel_id,r.result_join_code,r.result_name,r.result_game_system_key,r.result_role);
   if(portraitFile) await persistNewParticipantPortrait(portraitFile);
+  await sevenMerConnected();
  }catch(e){alert("Création impossible : "+(e.message||e))}
 };
 
@@ -1399,10 +1482,12 @@ window.joinRoom=async()=>{
   }); if(error) throw error;
   const r=Array.isArray(data)?data[0]:data; await enterRoom(r.result_channel_id,r.result_join_code,r.result_name,r.result_game_system_key,r.result_role);
   if(portraitFile) await persistNewParticipantPortrait(portraitFile);
+  await sevenMerConnected();
  }catch(e){alert("Connexion impossible : "+(e.message||e))}
 };
 
 async function enterRoom(id,code,name,system,role){
+ await sevenMerDisconnect();
  sheetTable=null;sheetStatus("connecting");
  await stopRealtime();
  resetRoomVisualState();
@@ -1439,13 +1524,16 @@ window.resumeRoom=async()=>{
    return;
  }
  await enterRoom(saved.channelId,saved.joinCode,saved.channelName,saved.gameSystem,saved.myRole);
+ await sevenMerConnected();
 };
 window.leaveRoom=async()=>{
  const leavingChannelId=channelId;
+ await sevenMerDisconnect();
  await stopRealtime();
 
  // L'interface et le localStorage sont toujours nettoyés, même si le RPC échoue.
  clearRoomState();
+ sevenMerStatus("left");
 
  if(leavingChannelId){
    try{
@@ -3946,6 +4034,6 @@ window.adminRemove=async(cid,uid)=>{if(!confirm("Retirer ce participant ?"))retu
 
 const sheetInit=init().then(()=>true).catch(e=>{if(parent===window)alert("Initialisation impossible : "+e.message);return false});
 </script>
-<footer class="senzo-build" aria-label="Informations de version"><span>Version <strong>1.64.2</strong></span><span aria-hidden="true">·</span><span>Mis à jour le <time datetime="2026-12-27">27/12/2026</time></span></footer>
+<footer class="senzo-build" aria-label="Informations de version"><span>Version <strong>1.65.1</strong></span><span aria-hidden="true">·</span><span>Mis à jour le <time datetime="2027-01-02">02/01/2027</time></span></footer>
 </body>
 </html>
