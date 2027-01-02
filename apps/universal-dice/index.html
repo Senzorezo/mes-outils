@@ -1150,7 +1150,7 @@ function sheetStatus(status){
 // 7e Mer chooses its table in the real roller and keeps this authenticated client
 // alive for the journal. Only campaign reads/writes for the currently joined room
 // are accepted on the dedicated MessagePort.
-const SEVEN_MER_BRIDGE_PROTOCOL=2,UDR_BUILD_VERSION="1.66.2";
+const SEVEN_MER_BRIDGE_PROTOCOL=2,UDR_BUILD_VERSION="1.67.0";
 let sevenMerPort=null,sevenMerProfile=null,sevenMerChannel=null,sevenMerSubscription=null;
 const sevenMerDocumentCache=new Map();
 let sevenMerPresenceReady=false,sevenMerPresenceRevision=0,sevenMerPresencePhase="idle",sevenMerPresenceReason="";
@@ -1173,7 +1173,7 @@ function sevenMerNotifyPresence(){
  if(sevenMerPort&&sevenMerChannel&&sevenMerChannel===channelId)sevenMerPort.postMessage({type:"presence",channel:channelId,presence:sevenMerPresenceSnapshot()});
 }
 function sevenMerStatus(status){
- sevenMerPort?.postMessage({type:"status",status,bridgeProtocol:SEVEN_MER_BRIDGE_PROTOCOL,udrVersion:UDR_BUILD_VERSION,channel:channelId,code:joinCode,room:channelName,system:gameSystem,role:myRole});
+ sevenMerPort?.postMessage({type:"status",status,bridgeProtocol:SEVEN_MER_BRIDGE_PROTOCOL,udrVersion:UDR_BUILD_VERSION,channel:channelId,code:joinCode,room:channelName,system:gameSystem,role:myRole,roleRedefinition:true});
 }
 function sevenMerFormIdentity(scope){
  if(!sevenMerProfile)return;
@@ -1204,7 +1204,10 @@ async function sevenMerMembership(room){
  if(!session?.user?.id||!room||room!==channelId||room!==sevenMerChannel)throw Error("Rejoignez une table Universal Dice Roller.");
  const {data,error}=await supabase.rpc("seven_mer_role",{p_channel_id:room});
  if(error){if(error.code==="PGRST202"||error.message?.includes("seven_mer_role"))throw Error("Le journal 7e Mer doit être activé sur Supabase (migration SQL).");throw error;}
- if(data!==sevenMerProfile?.role)throw Error("Le rôle de cette table UDR ne correspond pas à votre accès 7e Mer. Rejoignez-la avec le rôle demandé.");
+ if(data!==sevenMerProfile?.role){
+  if(data==="gm"||data==="player"){myRole=data;saveRoom();sevenMerStatus("connected");}
+  throw Error("Le rôle enregistré sur cette table a changé. Redéfinissez votre rôle ou ouvrez l’espace correspondant.");
+ }
  return data;
 }
 function sevenMerRefreshPeople(room,urgent=false){
@@ -1261,10 +1264,15 @@ if(parent!==window && location.hash==="#7mer"){
    if(m?.type==="profile"){
     if(m.role!=="player"&&m.role!=="gm")return;
     sevenMerProfile={role:m.role,name:String(m.name||"Sans nom").slice(0,120),displayName:String(m.displayName||"").slice(0,120),heroId:typeof m.heroId==="string"?m.heroId.slice(0,300):null};
-    sevenMerFormIdentity("create");sevenMerFormIdentity("join");return;
+    sevenMerFormIdentity("create");sevenMerFormIdentity("join");if(channelId&&sevenMerChannel===channelId&&myRole===m.role){void startPresence(channelId);}return;
    }
-   if(!m?.id||!["load","write","recoveryRequest","recoveryDecision","gmProgress"].includes(m.type))return;
+   if(!m?.id||!["load","write","recoveryRequest","recoveryDecision","gmProgress","redefineRole"].includes(m.type))return;
    try{
+    if(m.type==="redefineRole"){
+     if(!sevenMerProfile||m.channel!==channelId||m.channel!==sevenMerChannel)throw Error("Rejoignez d’abord cette table.");
+     const result=await redefineDiceRole(sevenMerProfile.role,null,sevenMerProfile.role==="player"?sevenMerProfile.name:null);
+     sevenMerPort.postMessage({id:m.id,result});return;
+    }
     const role=await sevenMerMembership(m.channel);let result;
     if(m.type==="load"){
      sevenMerRefreshPeople(m.channel);
@@ -3439,13 +3447,13 @@ function renderPeople(){
   const isMe=String(p.assigned_user_id||"")===String(session?.user?.id||"");
   const st=participantStatus(p), offline=!participantIsOnline(p);
   const details=`<div class="presence-line"><span class="presence-dot ${st.cls}"></span>${esc(st.label)}</div><div style="font-size:.67rem;color:var(--muted);margin:4px 0">${esc(participantLastSeen(p))}</div>`;
-  const actions=myRole==="gm"&&participantIsOnline(p)?`<div class="participant-actions"><button class="btn small" onclick="openParticipantManager('${p.id}')">Récupérer un historique</button>${p.pending_assignment?`<button class="btn small" onclick="confirmNewParticipant('${p.id}')">Nouveau joueur</button>`:""}</div>`:"";
-  if(p.role==="gm") return `<div class="person ${offline?"offline":""}"><div class="person-info">${details}<span class="gm-tag">MJ</span> <strong>${esc(p.display_name||"MJ")}</strong>${isMe?` <button class="profile-mini" onclick="openMyProfile()">Modifier</button>`:""}${actions}</div></div>`;
-  return `<div class="person ${offline?"offline":""}"><div class="portrait">${p.avatar_url?`<img src="${esc(p.avatar_url)}" onerror="this.outerHTML='♟'">`:`<div class="portrait-fallback">♟</div>`}</div><div class="person-info">${details}<div class="char">${esc(p.character_name||"Personnage")}</div><div class="player">(${esc(p.display_name||"Joueur")}) ${isMe?`<button class="profile-mini" onclick="openMyProfile()">Modifier</button>`:""}</div>${actions}</div></div>`;
+  const actions=myRole==="gm"&&participantIsOnline(p)?`<div class="participant-actions"><button class="btn small" onclick="openParticipantManager('${p.id}')">Récupérer un historique</button>${!isMe?`<button class="btn small" onclick="openRoleRedefinition('${p.id}')">Redéfinir le rôle</button>`:""}${p.pending_assignment?`<button class="btn small" onclick="confirmNewParticipant('${p.id}')">Nouveau joueur</button>`:""}</div>`:"";
+  if(p.role==="gm") return `<div class="person ${offline?"offline":""}"><div class="person-info">${details}<span class="gm-tag">MJ</span> <strong>${esc(p.display_name||"MJ")}</strong>${isMe?` <button class="profile-mini" onclick="openMyProfile()">Modifier</button> <button class="profile-mini" onclick="openRoleRedefinition()">Mon rôle</button>`:""}${actions}</div></div>`;
+  return `<div class="person ${offline?"offline":""}"><div class="portrait">${p.avatar_url?`<img src="${esc(p.avatar_url)}" onerror="this.outerHTML='♟'">`:`<div class="portrait-fallback">♟</div>`}</div><div class="person-info">${details}<div class="char">${esc(p.character_name||"Personnage")}</div><div class="player">(${esc(p.display_name||"Joueur")}) ${isMe?`<button class="profile-mini" onclick="openMyProfile()">Modifier</button> <button class="profile-mini" onclick="openRoleRedefinition()">Mon rôle</button>`:""}</div>${actions}</div></div>`;
  }).join("");
  $("mobilePeople").innerHTML=(myRole==="gm"?`<button class="btn primary small" onclick="openParticipantManager()">Gérer les profils</button>`:"")+list.map(p=>{
-  const st=participantStatus(p);
-  return `<div class="mobile-person ${participantIsOnline(p)?"":"offline"}"><span class="presence-dot ${st.cls}"></span> <strong>${esc(p.display_name||"Joueur")}</strong> ${p.role==="gm"?"(MJ)":`(${esc(p.character_name||"Personnage")})`} <span class="muted">— ${esc(participantLastSeen(p))}</span></div>`;
+  const st=participantStatus(p),isMe=String(p.assigned_user_id||"")===String(session?.user?.id||"");
+  return `<div class="mobile-person ${participantIsOnline(p)?"":"offline"}"><span class="presence-dot ${st.cls}"></span> <strong>${esc(p.display_name||"Joueur")}</strong> ${p.role==="gm"?"(MJ)":`(${esc(p.character_name||"Personnage")})`} <span class="muted">— ${esc(participantLastSeen(p))}</span>${isMe?` <button class="btn small" onclick="openRoleRedefinition()">Mon rôle</button>`:myRole==="gm"&&participantIsOnline(p)?` <button class="btn small" onclick="openRoleRedefinition('${p.id}')">Redéfinir le rôle</button>`:""}</div>`;
  }).join("");
 }
 async function loadPeople(){
@@ -3456,7 +3464,11 @@ async function loadPeople(){
  participants=(data||[]).map(p=>({...p,assigned_user_id:p.assigned_user_id?String(p.assigned_user_id):null}));
  myProfile=participants.find(p=>String(p.assigned_user_id||"")===String(session?.user?.id||""))||null;
  if(myProfile) myProfile={...myProfile,user_id:myProfile.assigned_user_id};
- if(myProfile?.role && myRole!==myProfile.role){myRole=myProfile.role;saveRoom();renderCounters();}
+ if(myProfile?.role && myRole!==myProfile.role){
+  myRole=myProfile.role;saveRoom();renderCounters();
+  if(sevenMerChannel===channelId){sevenMerDocumentCache.clear();sevenMerStatus("connected");}
+  if(realtimePresence)void startPresence(channelId);
+ }
  renderPeople();sevenMerNotifyPresence();
 }
 window.openParticipantManager=(preselectedId=null)=>{
@@ -3501,6 +3513,55 @@ window.confirmNewParticipant=async id=>{
  }catch(e){alert("Validation impossible : "+(e.message||e))}
 };
 
+// La redéfinition conserve le participant persistant et fait vérifier les droits par Supabase.
+let roleRedefinitionPending=false;
+async function redefineDiceRole(targetRole,participantId=null,characterName=null){
+ if(roleRedefinitionPending)throw Error("Une redéfinition est déjà en cours.");
+ const room=channelId;
+ if(!room)throw Error("Rejoignez d’abord cette table.");
+ roleRedefinitionPending=true;
+ try{
+  const {data,error}=await supabase.rpc("udr_redefine_participant_role",{p_channel_id:room,p_target_role:targetRole,p_participant_id:participantId,p_character_name:characterName});
+  if(error){
+   if(error.code==="PGRST202"||String(error.message||"").includes("Could not find the function"))throw Error("La redéfinition des rôles doit être activée sur Supabase (script complémentaire).");
+   throw error;
+  }
+  if(channelId!==room)throw Error("La table a changé. Reconnectez-vous.");
+  if(!data||data.role!==targetRole)throw Error("Le changement de rôle n’a pas été confirmé par Supabase.");
+  await loadPeople();
+  // La confirmation serveur reste prioritaire si le roster tarde à s’actualiser.
+  if(String(data.user_id)===String(session?.user?.id)){
+   myRole=data.role;if(myProfile)myProfile={...myProfile,role:data.role,character_name:characterName||myProfile.character_name};
+   participants=participants.map(p=>String(p.id)===String(data.participant_id)?{...p,role:data.role,character_name:characterName||p.character_name}:p);
+   saveRoom();renderCounters();renderPeople();sevenMerDocumentCache.clear();
+   if(sevenMerChannel===room)sevenMerStatus("connected");
+   if(realtimePresence)void startPresence(room);
+  }
+  return data;
+ }finally{roleRedefinitionPending=false;}
+}
+window.openRoleRedefinition=(participantId=null)=>{
+ const target=participantId?participants.find(p=>String(p.id)===String(participantId)):myProfile;
+ if(!target)return;
+ const self=String(target.assigned_user_id)===String(session?.user?.id);
+ if(!self&&myRole!=="gm")return;
+ const nextRole=target.role==="gm"?"player":"gm",label=nextRole==="gm"?"Maître du jeu":"joueur";
+ const name=self&&sevenMerProfile?.role==="player"?sevenMerProfile.name:(target.character_name||"");
+ modal("Redéfinir le rôle",`
+  <p>${self?"Votre rôle actuel est":"Le rôle actuel de "+esc(target.display_name||"ce participant")+" est"} <b>${target.role==="gm"?"Maître du jeu":"joueur"}</b>.</p>
+  <p>Le profil, les favoris et l’historique des jets seront conservés.</p>
+  ${nextRole==="gm"?'<p class="muted">L’autorisation du MJ ou du propriétaire de la table est nécessaire.</p>':'<label>Nom du personnage</label><input id="roleCharacterName" maxlength="120" value="'+esc(name)+'" required>'}
+  <p id="roleRedefinitionError" class="muted" role="status"></p>
+  <div class="actions"><button id="roleRedefinitionConfirm" class="btn primary" onclick="confirmRoleRedefinition('${esc(target.id)}','${nextRole}')">${self?"Me redéfinir":"Redéfinir"} comme ${label}</button><button class="btn" onclick="closeModal()">Annuler</button></div>`);
+};
+window.confirmRoleRedefinition=async(participantId,targetRole)=>{
+ const button=$("roleRedefinitionConfirm"),status=$("roleRedefinitionError");
+ const name=$("roleCharacterName")?.value.trim()||null;
+ if(targetRole==="player"&&!name){status.textContent="Renseignez le nom du personnage.";return;}
+ button.disabled=true;status.textContent="Redéfinition en cours…";
+ try{await redefineDiceRole(targetRole,participantId,name);closeModal();toast("Rôle mis à jour.");}
+ catch(error){status.textContent=error.message||String(error);button.disabled=false;}
+};
 function profileDisplayNameField(){
  return `<label>Nom du joueur</label><input id="profileDisplayName" value="${esc(myProfile?.display_name||"")}">`;
 }
@@ -4118,6 +4179,6 @@ window.adminRemove=async(cid,uid)=>{if(!confirm("Retirer ce participant ?"))retu
 
 const sheetInit=init().then(()=>true).catch(e=>{if(parent===window)alert("Initialisation impossible : "+e.message);return false});
 </script>
-<footer class="senzo-build" aria-label="Informations de version"><span>Version <strong>1.66.2</strong></span><span aria-hidden="true">·</span><span>Mis à jour le <time datetime="2027-01-02">02/01/2027</time></span></footer>
+<footer class="senzo-build" aria-label="Informations de version"><span>Version <strong>1.67.0</strong></span><span aria-hidden="true">·</span><span>Mis à jour le <time datetime="2027-01-02">02/01/2027</time></span></footer>
 </body>
 </html>
